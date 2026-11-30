@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="300,48" extention="Slider">
+  <displayList>
+    <image id="n0" name="track" src="img00030" xy="0,14" size="300,20">
+      <relation target="" sidePair="width-width"/>
+    </image>
+    <image id="n1" name="bar" src="img00029" xy="0,14" size="300,20"/>
+    <image id="n2" name="grip" src="img00022" xy="276,0" size="48,48">
+      <relation target="n1" sidePair="left-right"/>
+    </image>
+  </displayList>
+  <Slider wholeNumbers="true" changeOnClick="true" max="100" value="100"/>
+</component>

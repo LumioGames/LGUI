@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="680,400">
+  <displayList>
+    <loader id="n0" name="art" xy="140,0" size="400,300" url="ui://cmn00001img00042" align="center" vAlign="middle" fill="scale"/>
+    <text id="n1" name="tabName" xy="0,300" size="680,52" fontSize="43" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#341300" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+    <text id="n2" name="hint" xy="0,352" size="680,44" fontSize="29" color="#e6ecf5" align="center" vAlign="middle" autoSize="shrink" singleLine="true" text="建设中，敬请期待"/>
+  </displayList>
+</component>

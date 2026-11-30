@@ -1,5 +1,5 @@
 // 把一个 LGUI 工程打成静态网页（正式构建：LGUI_DEV = false，没有自动刷新），放在任意路径下都能打开，比如 GitHub Pages 的 /LGUI/。
-// 用法：node scripts/build-demo.mjs [工程目录] [输出目录]。默认 examples/inventory → <工程>/.lgui/build/site/。
+// 用法：node scripts/build-demo.mjs [工程目录] [输出目录]。默认 examples/lobby → <工程>/.lgui/build/site/。
 // 示例工程先运行 node scripts/sync-examples.mjs（框架副本不进 git）。
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -16,7 +16,7 @@ import {bundleErrors, webBuildOptions, writeWebBootstrap} from '../plugin/tools/
 import {buildDir} from '../plugin/tools/lib/paths.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const root = process.argv[2] ? path.resolve(process.argv[2]) : path.join(repo, 'examples', 'inventory');
+const root = process.argv[2] ? path.resolve(process.argv[2]) : path.join(repo, 'examples', 'lobby');
 const out = process.argv[3] ? path.resolve(process.argv[3]) : path.join(root, '.lgui', 'build', 'site');
 
 if (!fs.existsSync(path.join(root, '.lgui', 'framework', 'index.ts'))) {
@@ -33,7 +33,7 @@ try {
   await generateFonts(root, project, model, path.join(out, 'ui', 'fonts'), 'woff2');
   const entry = writeWebBootstrap(root, project, {dir: buildDir(root, 'demo'), dev: false}); // 启动入口不放进要发布的输出目录
   try {
-    await esbuild().build({...webBuildOptions(root, entry, {dev: false, outfile: path.join(out, 'app.js')}), sourcemap: false});
+    await esbuild().build({...webBuildOptions(root, entry, {dev: false, outfile: path.join(out, 'app.js')}), sourcemap: false, minify: true});
   } catch (error) {
     throw bundleErrors(error, root);
   }
@@ -41,7 +41,11 @@ try {
   const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(out, 'app.js'))).digest('hex').slice(0, 12);
   const shell = fs.readFileSync(path.join(repo, 'plugin', 'tools', 'lib', 'dev', 'shell.html'), 'utf8');
   if (!shell.includes('src="./app.js"')) throw new Error('shell.html 里找不到 src="./app.js"，没法加版本号。');
-  fs.writeFileSync(path.join(out, 'index.html'), shell.replace('src="./app.js"', `src="./app.js?v=${hash}"`));
+  const html = shell
+    .replace('<html lang="zh-CN">', `<html lang="${project.defaultLanguage}">`)
+    .replace('<title>LGUI 预览</title>', `<title>LGUI · ${project.name}</title>`)
+    .replace('src="./app.js"', `src="./app.js?v=${hash}"`);
+  fs.writeFileSync(path.join(out, 'index.html'), html);
   const shown = path.relative(process.cwd(), out) || '.';
   console.log(`已生成 ${shown.startsWith('..') ? out : shown}/（index.html、app.js、ui/、i18n/）`);
 } catch (error) {

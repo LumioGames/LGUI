@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="mask" xy="-540,-600" size="2160,3600" type="rect" lineSize="0" fillColor="#b3000000"/>
+    <component id="n1" name="frame" pkg="cmn00001" src="popfrm01" xy="60,500" size="960,1280"><Label title="签到福利"/></component>
+    <text id="n2" name="total" xy="120,600" size="480,56" fontSize="32" color="#ffffff" align="left" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <list id="n3" name="days" xy="128,696" size="824,600" layout="flow_hz" lineGap="16" colGap="16" defaultItem="ui://signi001signcel1" overflow="scroll" scrollBar="hidden"/>
+    <component id="n4" name="bigDay" src="signbig1" xy="112,1336" size="856,280"/>
+    <component id="n5" name="claimButton" pkg="cmn00001" src="yellbt01" xy="340,1644" size="400,120"><Button title="领取"/></component>
+  </displayList>
+  <transition name="popupIn" autoPlay="true">
+    <item time="0" type="Pivot" value="0.5,0.5"/>
+    <item time="0" type="Scale" duration="6" tween="true" startValue="0.8,0.8" endValue="1,1" ease="Back.Out"/>
+    <item time="0" type="Alpha" duration="6" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

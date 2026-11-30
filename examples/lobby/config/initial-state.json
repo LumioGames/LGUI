@@ -1,0 +1,25 @@
+{
+  "player": {
+    "uid": "10302581",
+    "name": "星火小骑士",
+    "avatar": "ui://Common/avatarHero",
+    "level": 12,
+    "exp": 45,
+    "power": 16320,
+    "gems": 1436,
+    "gold": 16320,
+    "stamina": 783
+  },
+  "chapterId": "ch1",
+  "tab": "battle",
+  "carouselPage": 0,
+  "signIn": {
+    "count": 3,
+    "claimedYesterday": true
+  },
+  "buy": {
+    "staminaLeft": 3,
+    "goldLeft": 5
+  },
+  "seenDots": []
+}

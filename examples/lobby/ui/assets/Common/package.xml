@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="cmn00001">
+  <resources>
+    <component id="button01" name="Button.xml" path="/" exported="true"/>
+    <component id="toast001" name="Toast.xml" path="/" exported="true"/>
+    <component id="confirm1" name="Confirm.xml" path="/" exported="true"/>
+    <component id="loading1" name="Loading.xml" path="/" exported="true"/>
+    <component id="hintbar1" name="ActionHintBar.xml" path="/" exported="true"/>
+    <component id="hint0001" name="ActionHint.xml" path="/" exported="true"/>
+    <component id="reddot01" name="RedDot.xml" path="/" exported="true"/>
+    <component id="holdprg1" name="HoldProgress.xml" path="/" exported="true"/>
+    <component id="arttext1" name="ArtText.xml" path="/" exported="true"/>
+    <image id="placehd1" name="placeholder.png" path="/" exported="true"/>
+    <image id="img00042" name="constructionArt.png" path="/" exported="true"/>
+    <sound id="click001" name="click.mp3" path="/" exported="true"/>
+    <sound id="reward01" name="reward.mp3" path="/" exported="true"/>
+    <sound id="bgm00001" name="bgm.mp3" path="/" exported="true"/>
+    <component id="closebt1" name="CloseButton.xml" path="/" exported="true"/>
+    <component id="popfrm01" name="PopupFrame.xml" path="/" exported="true"/>
+    <component id="yellbt01" name="YellowButton.xml" path="/" exported="true"/>
+    <component id="bluebt01" name="BlueButton.xml" path="/" exported="true"/>
+    <component id="itemslt1" name="ItemSlot.xml" path="/" exported="true"/>
+    <component id="currbar1" name="CurrencyBar.xml" path="/" exported="true"/>
+    <component id="progbar1" name="ProgressBar.xml" path="/" exported="true"/>
+    <component id="slider01" name="Slider.xml" path="/" exported="true"/>
+    <component id="toggle01" name="Toggle.xml" path="/" exported="true"/>
+    <component id="combo001" name="ComboBox.xml" path="/" exported="true"/>
+    <component id="combpop1" name="ComboBoxPopup.xml" path="/" exported="true"/>
+    <component id="combitm1" name="ComboBoxItem.xml" path="/" exported="true"/>
+    <component id="inputfd1" name="InputField.xml" path="/" exported="true"/>
+    <component id="tabbtn01" name="TabButton.xml" path="/" exported="true"/>
+    <image id="img00000" name="gem.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00001" name="gold.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00002" name="stamina.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00003" name="goldPile.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00004" name="gemPile.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00005" name="expBook.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00006" name="staminaPack.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00007" name="heroShard.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00008" name="runeStone.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00009" name="summonTicket.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00010" name="speedUp.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00011" name="equipBox.png" path="/" exported="true" width="96" height="96"/>
+    <image id="img00012" name="avatarFrame.png" path="/" exported="true" width="150" height="150"/>
+    <image id="img00013" name="levelBadge.png" path="/" exported="true" width="58" height="58"/>
+    <image id="img00014" name="redDot.png" path="/" exported="true" width="40" height="40"/>
+    <image id="img00015" name="upgradeArrow.png" path="/" exported="true" width="40" height="48"/>
+    <image id="img00016" name="plusBadge.png" path="/" exported="true" width="28" height="28"/>
+    <image id="img00017" name="closeButton.png" path="/" exported="true" width="56" height="56"/>
+    <image id="img00018" name="checkMark.png" path="/" exported="true" width="56" height="56"/>
+    <image id="img00019" name="lockIcon.png" path="/" exported="true" width="48" height="56"/>
+    <image id="img00020" name="sparkle.png" path="/" exported="true" width="48" height="48"/>
+    <image id="img00021" name="dropdownArrow.png" path="/" exported="true" width="28" height="20"/>
+    <image id="img00022" name="sliderThumb.png" path="/" exported="true" width="48" height="48"/>
+    <image id="img00023" name="toggleOn.png" path="/" exported="true" width="96" height="52"/>
+    <image id="img00024" name="toggleOff.png" path="/" exported="true" width="96" height="52"/>
+    <image id="img00025" name="btnYellow.png" path="/" exported="true" width="73" height="72" scale="9grid" scale9grid="36,0,1,72"/>
+    <image id="img00026" name="btnBlue.png" path="/" exported="true" width="73" height="72" scale="9grid" scale9grid="36,0,1,72"/>
+    <image id="img00043" name="currencyBar.png" path="/" exported="true" width="53" height="53" scale="9grid" scale9grid="26,0,1,53"/>
+    <image id="img00034" name="itemFrameCommon.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00035" name="itemFrameRare.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00036" name="itemFrameEpic.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00037" name="itemFrameLegend.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00038" name="tabBtnOn.png" path="/" exported="true" width="61" height="61" scale="9grid" scale9grid="30,30,1,1"/>
+    <image id="img00039" name="tabBtnOff.png" path="/" exported="true" width="61" height="61" scale="9grid" scale9grid="30,30,1,1"/>
+    <image id="img00027" name="ribbonYellow.png" path="/" exported="true" width="193" height="108" scale="9grid" scale9grid="96,0,1,108"/>
+    <image id="img00028" name="progressBg.png" path="/" exported="true" width="25" height="24" scale="9grid" scale9grid="12,0,1,24"/>
+    <image id="img00029" name="progressFill.png" path="/" exported="true" width="25" height="24" scale="9grid" scale9grid="12,0,1,24"/>
+    <image id="img00030" name="sliderTrack.png" path="/" exported="true" width="21" height="20" scale="9grid" scale9grid="10,0,1,20"/>
+    <image id="img00031" name="inputBg.png" path="/" exported="true" width="49" height="49" scale="9grid" scale9grid="24,24,1,1"/>
+    <image id="img00033" name="popupPanel.png" path="/" exported="true" width="161" height="201" scale="9grid" scale9grid="80,120,1,1"/>
+    <image id="img00032" name="dropdownBg.png" path="/" exported="true" width="49" height="49" scale="9grid" scale9grid="24,24,1,1"/>
+    <image id="img00040" name="avatarHero.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00041" name="rayBurst.png" path="/" exported="true" width="600" height="600"/>
+  </resources>
+</packageDescription>

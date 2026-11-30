@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="98,92" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <image id="n0" name="bg" src="img00036" xy="0,0" size="98,92"/>
+    <text id="n1" name="title" xy="4,8" size="90,74" fontSize="29" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" bold="true" strokeColor="#020000" strokeSize="2" leading="0" text=""/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+</component>

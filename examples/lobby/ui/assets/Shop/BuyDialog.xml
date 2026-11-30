@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="mask" xy="-540,-600" size="2160,3600" type="rect" lineSize="0" fillColor="#b3000000"/>
+    <component id="n1" name="frame" pkg="cmn00001" src="popfrm01" xy="120,720" size="840,920"><Label title=""/></component>
+    <text id="n2" name="current" xy="200,880" size="680,80" fontSize="46" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+    <text id="n3" name="countdown" xy="200,972" size="680,56" fontSize="30" color="#e6ecf5" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <graph id="n4" name="offerBg" xy="200,1060" size="680,260" type="rect" lineSize="0" fillColor="#40000000" corner="24"/>
+    <loader id="n5" name="offerIcon" xy="240,1076" size="200,190" align="center" vAlign="middle" fill="scale"/>
+    <text id="n6" name="offerAmount" xy="220,1262" size="240,52" fontSize="34" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <loader id="n7" name="priceIcon" xy="560,1130" size="100,100" url="ui://Common/gem" align="center" vAlign="middle" fill="scale"/>
+    <text id="n8" name="priceText" xy="668,1146" size="190,68" fontSize="40" color="#ffffff" align="left" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+    <text id="n9" name="leftText" xy="200,1344" size="680,56" fontSize="30" color="#e6ecf5" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <component id="n10" name="buyButton" pkg="cmn00001" src="yellbt01" xy="340,1440" size="400,120"><Button title="购买"/></component>
+  </displayList>
+  <transition name="popupIn" autoPlay="true">
+    <item time="0" type="Pivot" value="0.5,0.5"/>
+    <item time="0" type="Scale" duration="6" tween="true" startValue="0.8,0.8" endValue="1,1" ease="Back.Out"/>
+    <item time="0" type="Alpha" duration="6" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

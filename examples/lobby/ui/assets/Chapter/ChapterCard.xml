@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="816,340" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <controller name="state" pages="0,current,1,unlocked,2,locked" selected="1"/>
+  <displayList>
+    <image id="n0" name="bg" src="img00001" xy="0,0" size="816,340">
+      <gearDisplay controller="state" pages="1,2"/>
+    </image>
+    <image id="n1" name="bgCurrent" src="img00002" xy="0,0" size="816,340">
+      <gearDisplay controller="state" pages="0"/>
+    </image>
+    <loader id="n2" name="thumb" xy="24,28" size="300,284" align="center" vAlign="middle" fill="scale"/>
+    <text id="n3" name="title" xy="348,48" size="440,72" fontSize="40" color="#ffffff" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+    <text id="n4" name="best" xy="348,136" size="440,56" fontSize="30" color="#ffe25a" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#3b0a00" strokeSize="2" text="">
+      <gearDisplay controller="state" pages="0,1"/>
+    </text>
+    <graph id="n5" name="lockShade" xy="0,0" size="816,340" type="rect" lineSize="0" fillColor="#8c2a2f38" touchable="false">
+      <gearDisplay controller="state" pages="2"/>
+    </graph>
+    <loader id="n6" name="lockIcon" xy="348,132" size="80,96" url="ui://Common/lockIcon" align="center" vAlign="middle" fill="scale" touchable="false">
+      <gearDisplay controller="state" pages="2"/>
+    </loader>
+    <text id="n7" name="lockText" xy="444,152" size="348,56" fontSize="30" color="#e6ecf5" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text="">
+      <gearDisplay controller="state" pages="2"/>
+    </text>
+    <component id="n8" name="currentTag" src="curtag01" xy="696,16" size="96,40" touchable="false">
+      <gearDisplay controller="state" pages="0"/>
+    </component>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.97"/>
+</component>

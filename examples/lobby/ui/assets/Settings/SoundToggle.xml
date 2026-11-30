@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="96,52" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <controller name="state" pages="0,on,1,off" selected="0"/>
+  <displayList>
+    <loader id="n0" name="onImage" xy="0,0" size="96,52" url="ui://cmn00001img00023" align="center" vAlign="middle" fill="scale">
+      <gearDisplay controller="state" pages="0"/>
+    </loader>
+    <loader id="n1" name="offImage" xy="0,0" size="96,52" url="ui://cmn00001img00024" align="center" vAlign="middle" fill="scale">
+      <gearDisplay controller="state" pages="1"/>
+    </loader>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.9"/>
+</component>

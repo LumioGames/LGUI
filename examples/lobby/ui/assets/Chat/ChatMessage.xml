@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1000,160">
+  <controller name="side" pages="0,other,1,self" selected="0"/>
+  <displayList>
+    <image id="n0" name="bubbleOther" src="img00001" xy="24,44" size="760,112">
+      <gearDisplay controller="side" pages="0"/>
+    </image>
+    <image id="n1" name="bubbleSelf" src="img00002" xy="216,44" size="760,112">
+      <gearDisplay controller="side" pages="1"/>
+    </image>
+    <text id="n2" name="nameText" xy="40,0" size="728,40" fontSize="24" color="#e6ecf5" vAlign="middle" autoSize="ellipsis" singleLine="true" bold="true" strokeColor="#020000" strokeSize="1" text="">
+      <gearXY controller="side" pages="0,1" values="40,0|232,0" default="40,0"/>
+    </text>
+    <text id="n3" name="text" xy="60,56" size="696,88" fontSize="29" color="#2a3550" vAlign="middle" autoSize="shrink" text="">
+      <gearXY controller="side" pages="0,1" values="60,56|244,56" default="60,56"/>
+    </text>
+  </displayList>
+</component>

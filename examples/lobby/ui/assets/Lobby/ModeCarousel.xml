@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="202,150" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <controller name="page" pages="0,p0,1,p1,2,p2,3,p3,4,p4,5,p5,6,p6" selected="0"/>
+  <displayList>
+    <image id="n0" name="card" src="img00052" xy="0,44" size="202,90"/>
+    <loader id="n1" name="icon" xy="22,0" size="180,110" align="center" vAlign="middle" fill="scale"/>
+    <text id="n2" name="title" xy="46,90" size="138,40" fontSize="34" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <image id="n3" name="dot0" src="img00040" xy="64,139" size="8,8" group="n11"/>
+    <image id="n4" name="dot1" src="img00040" xy="81,139" size="8,8" group="n11"/>
+    <image id="n5" name="dot2" src="img00040" xy="98,139" size="8,8" group="n11"/>
+    <image id="n6" name="dot3" src="img00040" xy="114,139" size="8,8" group="n11"/>
+    <image id="n7" name="dot4" src="img00040" xy="131,139" size="8,8" group="n11"/>
+    <image id="n8" name="dot5" src="img00040" xy="148,139" size="8,8" group="n11"/>
+    <image id="n9" name="dot6" src="img00040" xy="165,139" size="8,8" group="n11"/>
+    <image id="n10" name="dotOn" src="img00039" xy="64,139" size="8,8" group="n11">
+      <gearXY controller="page" pages="0,1,2,3,4,5,6" values="64,139|81,139|98,139|114,139|131,139|148,139|165,139" default="64,139"/>
+    </image>
+    <group id="n11" name="pageDots" xy="64,139" size="109,8" advanced="true"/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+  <transition name="carousel" options="4">
+    <item time="0" type="XY" target="n1" duration="7" tween="true" startValue="82,0" endValue="22,0" ease="Quad.Out"/>
+    <item time="0" type="Alpha" target="n1" duration="7" tween="true" startValue="0" endValue="1"/>
+    <item time="0" type="XY" target="n2" duration="7" tween="true" startValue="106,90" endValue="46,90" ease="Quad.Out"/>
+    <item time="0" type="Alpha" target="n2" duration="7" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

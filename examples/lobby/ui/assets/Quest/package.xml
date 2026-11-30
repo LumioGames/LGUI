@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="quest001">
+  <resources>
+    <component id="questdg1" name="QuestDialog.xml" path="/" exported="true"/>
+    <component id="questitm" name="QuestItem.xml" path="/" exported="true"/>
+    <component id="questbtn" name="QuestActionButton.xml" path="/"/>
+    <image id="img00000" name="questItemBg.png" path="/" exported="true" width="65" height="65" scale="9grid" scale9grid="32,32,1,1"/>
+  </resources>
+</packageDescription>

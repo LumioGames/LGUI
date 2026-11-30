@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="400,168">
+  <displayList>
+    <image id="n0" name="bg" src="img00032" xy="0,0" size="400,168">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <list id="n1" name="list" xy="0,8" size="400,152" layout="column" defaultItem="ui://cmn00001combitm1" overflow="scroll">
+      <relation target="" sidePair="width-width,height-height"/>
+    </list>
+  </displayList>
+</component>

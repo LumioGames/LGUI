@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="profl001">
+  <resources>
+    <component id="profdlg1" name="ProfileDialog.xml" path="/" exported="true"/>
+    <component id="copybtn1" name="CopyButton.xml" path="/"/>
+    <image id="img00000" name="copyIcon.png" path="/" exported="true" width="36" height="36"/>
+  </resources>
+</packageDescription>

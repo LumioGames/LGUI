@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="bg" xy="0,0" size="1080,2400" type="rect" lineSize="0" fillColor="#0c3a66">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <graph id="n1" name="safe" xy="0,0" size="1080,2400" touchable="false">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <loader id="n2" name="sceneLoader" xy="0,0" size="1080,2400" align="center" vAlign="middle" fill="scaleNoBorder">
+      <relation target="n1" sidePair="center-center,middle-middle"/>
+    </loader>
+    <graph id="n3" name="dim" xy="0,0" size="1080,2400" type="rect" lineSize="0" fillColor="#80000000" touchable="false">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <component id="n4" name="waveBar" pkg="cmn00001" src="progbar1" xy="140,280" size="800,80">
+      <relation target="n1" sidePair="center-center,middle-middle"/>
+    </component>
+    <text id="n5" name="waveText" xy="140,280" size="800,80" fontSize="38" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text="">
+      <relation target="n1" sidePair="center-center,middle-middle"/>
+    </text>
+    <text id="n6" name="tip" xy="240,1040" size="600,160" fontSize="36" color="#e6ecf5" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text="自动战斗中……">
+      <relation target="n1" sidePair="center-center,middle-middle"/>
+    </text>
+    <component id="n7" name="skipButton" pkg="cmn00001" src="bluebt01" xy="760,2160" size="260,112">
+      <relation target="n1" sidePair="center-center,middle-middle"/>
+      <Button title="跳过"/>
+    </component>
+  </displayList>
+</component>

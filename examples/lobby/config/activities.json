@@ -1,0 +1,158 @@
+{
+  "left": [
+    {
+      "id": "L01",
+      "icon": "ui://Lobby/iconFirstPay",
+      "fakeDot": false
+    },
+    {
+      "id": "L02",
+      "icon": "ui://Lobby/iconVipCard",
+      "fakeDot": false
+    },
+    {
+      "id": "L03",
+      "icon": "ui://Lobby/iconPiggyBank",
+      "fakeDot": false
+    },
+    {
+      "id": "L04",
+      "icon": "ui://Lobby/iconAdPrivilege",
+      "fakeDot": false
+    },
+    {
+      "id": "L05",
+      "icon": "ui://Lobby/iconFund",
+      "fakeDot": true
+    },
+    {
+      "id": "L06",
+      "icon": "ui://Lobby/iconGiftPack",
+      "fakeDot": true
+    }
+  ],
+  "right": [
+    {
+      "id": "R01",
+      "icon": "ui://Lobby/iconBattlePass",
+      "fakeDot": false
+    },
+    {
+      "id": "R02",
+      "icon": "ui://Lobby/iconGemRush",
+      "fakeDot": true
+    },
+    {
+      "id": "R03",
+      "icon": "ui://Lobby/iconStarChest",
+      "fakeDot": true
+    },
+    {
+      "id": "R04",
+      "icon": "ui://Lobby/iconLimitedSummon",
+      "fakeDot": true
+    },
+    {
+      "id": "R05",
+      "icon": "ui://Lobby/iconArchery",
+      "fakeDot": true
+    },
+    {
+      "id": "R06",
+      "icon": "ui://Lobby/iconCalendar",
+      "fakeDot": false
+    }
+  ],
+  "others": [
+    {
+      "id": "T02",
+      "icon": "ui://Common/gem",
+      "fakeDot": false
+    },
+    {
+      "id": "T05",
+      "icon": "ui://Lobby/iconAdFree",
+      "fakeDot": false
+    },
+    {
+      "id": "T12",
+      "icon": "ui://Lobby/iconFriend",
+      "fakeDot": true
+    },
+    {
+      "id": "T13",
+      "icon": "ui://Lobby/iconMenu",
+      "fakeDot": true
+    },
+    {
+      "id": "M03",
+      "icon": "ui://Lobby/iconTraining",
+      "fakeDot": true
+    },
+    {
+      "id": "M04",
+      "icon": "ui://Lobby/iconArena",
+      "fakeDot": true
+    },
+    {
+      "id": "M05",
+      "icon": "ui://Lobby/iconRank",
+      "fakeDot": true
+    },
+    {
+      "id": "M06",
+      "icon": "ui://Lobby/iconEndless",
+      "fakeDot": false
+    },
+    {
+      "id": "M08",
+      "icon": "ui://Lobby/summonHero",
+      "fakeDot": true
+    },
+    {
+      "id": "M11",
+      "icon": "ui://Lobby/dungeonPortal",
+      "fakeDot": true
+    }
+  ],
+  "tabs": [
+    {
+      "id": "D03",
+      "tab": "shop",
+      "fakeDot": true,
+      "upgrade": false
+    },
+    {
+      "id": "D04",
+      "tab": "hero",
+      "fakeDot": true,
+      "upgrade": false
+    },
+    {
+      "id": "D05",
+      "tab": "battle",
+      "fakeDot": false,
+      "upgrade": false
+    },
+    {
+      "id": "D06",
+      "tab": "equip",
+      "fakeDot": false,
+      "upgrade": true
+    },
+    {
+      "id": "D07",
+      "tab": "castle",
+      "fakeDot": false,
+      "upgrade": true
+    },
+    {
+      "id": "D08",
+      "tab": "guild",
+      "fakeDot": true,
+      "upgrade": false
+    }
+  ],
+  "carouselPages": 7,
+  "carouselMs": 3000
+}

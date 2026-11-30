@@ -1,0 +1,4 @@
+.lgui/build/
+.lgui/framework/
+dist/
+node_modules/

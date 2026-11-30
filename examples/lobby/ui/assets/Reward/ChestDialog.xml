@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="mask" xy="-540,-600" size="2160,3600" type="rect" lineSize="0" fillColor="#b3000000"/>
+    <component id="n1" name="frame" pkg="cmn00001" src="popfrm01" xy="120,760" size="840,880"><Label title="宝箱"/></component>
+    <list id="n2" name="items" xy="200,900" size="680,240" layout="row" scroll="horizontal" colGap="40" align="center" vAlign="middle" defaultItem="ui://cmn00001itemslt1" overflow="scroll" scrollBar="hidden"/>
+    <text id="n3" name="condition" xy="200,1180" size="680,80" fontSize="29" color="#1d1206" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" text=""/>
+    <component id="n4" name="claimButton" pkg="cmn00001" src="yellbt01" xy="340,1460" size="400,120"><Button title=""/></component>
+  </displayList>
+  <transition name="popupIn" autoPlay="true">
+    <item time="0" type="Pivot" value="0.5,0.5"/>
+    <item time="0" type="Scale" duration="6" tween="true" startValue="0.8,0.8" endValue="1,1" ease="Back.Out"/>
+    <item time="0" type="Alpha" duration="6" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

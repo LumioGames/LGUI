@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,420">
+  <displayList>
+    <text id="n0" name="uidText" xy="892,58" size="160,32" fontSize="29" color="#ffffff" alpha="0.45" align="right" vAlign="middle" autoSize="shrink" singleLine="true" text="">
+      <relation target="" sidePair="right-right"/>
+    </text>
+    <component id="n1" name="gemBar" pkg="cmn00001" src="currbar1" xy="6,152" size="212,52" pivot="0.5,0.5">
+      <Button icon="ui://cmn00001img00000"/>
+    </component>
+    <component id="n2" name="goldBar" pkg="cmn00001" src="currbar1" xy="222,152" size="212,52" pivot="0.5,0.5">
+      <Button icon="ui://cmn00001img00001"/>
+    </component>
+    <component id="n3" name="staminaBar" pkg="cmn00001" src="currbar1" xy="438,152" size="212,52">
+      <Button icon="ui://cmn00001img00002"/>
+    </component>
+    <component id="n4" name="adFreeButton" src="adfreeb1" xy="672,144" size="216,67">
+      <Button title="免广告"/>
+    </component>
+    <component id="n5" name="avatarButton" src="avatarb1" xy="16,246" size="149,146"/>
+    <loader id="n6" name="levelBadge" xy="10,336" size="56,58" url="ui://cmn00001img00013" align="center" vAlign="middle" fill="scale"/>
+    <text id="n7" name="levelText" xy="10,336" size="56,58" fontSize="36" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <text id="n8" name="nameText" xy="174,244" size="168,40" fontSize="32" color="#ffffff" align="left" vAlign="middle" autoSize="ellipsis" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <component id="n9" name="expBar" src="expbar01" xy="164,276" size="262,34"/>
+    <image id="n10" name="powerRibbon" src="img00046" xy="222,322" size="234,53"/>
+    <image id="n11" name="powerIcon" src="img00021" xy="161,302" size="90,92"/>
+    <text id="n12" name="powerText" xy="258,320" size="126,56" fontSize="38" color="#ffe25a" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#5a1500" strokeSize="2" text=""/>
+    <component id="n13" name="questButton" src="roundbt1" xy="764,307" size="89,97">
+      <relation target="" sidePair="right-right"/>
+      <Button title="任务" icon="ui://lobby001img00012"/>
+    </component>
+    <component id="n14" name="friendButton" src="roundbt1" xy="865,307" size="89,97">
+      <relation target="" sidePair="right-right"/>
+      <Button title="好友" icon="ui://lobby001img00013"/>
+    </component>
+    <component id="n15" name="menuButton" src="roundbt1" xy="966,307" size="89,97">
+      <relation target="" sidePair="right-right"/>
+      <Button title="菜单" icon="ui://lobby001img00014"/>
+    </component>
+    <loader id="n16" name="flyGold0" xy="472,1172" size="56,56" url="ui://Common/gold" alpha="0" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <loader id="n17" name="flyGold1" xy="512,1202" size="56,56" url="ui://Common/gold" alpha="0" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <loader id="n18" name="flyGold2" xy="552,1172" size="56,56" url="ui://Common/gold" alpha="0" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <loader id="n19" name="flyGem0" xy="472,1172" size="56,56" url="ui://Common/gem" alpha="0" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <loader id="n20" name="flyGem1" xy="512,1202" size="56,56" url="ui://Common/gem" alpha="0" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <loader id="n21" name="flyGem2" xy="552,1172" size="56,56" url="ui://Common/gem" alpha="0" align="center" vAlign="middle" fill="scale" touchable="false"/>
+  </displayList>
+  <transition name="coinFly" options="4">
+    <item time="0" type="Alpha" target="n16" value="1"/>
+    <item time="0" type="XY" target="n16" duration="7" tween="true" startValue="472,1172" endValue="380,600" ease="Quad.Out"/>
+    <item time="7" type="XY" target="n16" duration="7" tween="true" startValue="380,600" endValue="218,150" ease="Quad.In"/>
+    <item time="14" type="Alpha" target="n16" value="0"/>
+    <item time="2" type="Alpha" target="n17" value="1"/>
+    <item time="2" type="XY" target="n17" duration="7" tween="true" startValue="512,1202" endValue="380,620" ease="Quad.Out"/>
+    <item time="9" type="XY" target="n17" duration="7" tween="true" startValue="380,620" endValue="218,150" ease="Quad.In"/>
+    <item time="16" type="Alpha" target="n17" value="0"/>
+    <item time="4" type="Alpha" target="n18" value="1"/>
+    <item time="4" type="XY" target="n18" duration="7" tween="true" startValue="552,1172" endValue="380,640" ease="Quad.Out"/>
+    <item time="11" type="XY" target="n18" duration="7" tween="true" startValue="380,640" endValue="218,150" ease="Quad.In"/>
+    <item time="18" type="Alpha" target="n18" value="0"/>
+    <item time="14" type="Scale" target="n2" duration="4" tween="true" startValue="1,1" endValue="1.15,1.15" repeat="1" yoyo="true"/>
+  </transition>
+  <transition name="gemFly" options="4">
+    <item time="0" type="Alpha" target="n19" value="1"/>
+    <item time="0" type="XY" target="n19" duration="7" tween="true" startValue="472,1172" endValue="300,600" ease="Quad.Out"/>
+    <item time="7" type="XY" target="n19" duration="7" tween="true" startValue="300,600" endValue="2,150" ease="Quad.In"/>
+    <item time="14" type="Alpha" target="n19" value="0"/>
+    <item time="2" type="Alpha" target="n20" value="1"/>
+    <item time="2" type="XY" target="n20" duration="7" tween="true" startValue="512,1202" endValue="300,620" ease="Quad.Out"/>
+    <item time="9" type="XY" target="n20" duration="7" tween="true" startValue="300,620" endValue="2,150" ease="Quad.In"/>
+    <item time="16" type="Alpha" target="n20" value="0"/>
+    <item time="4" type="Alpha" target="n21" value="1"/>
+    <item time="4" type="XY" target="n21" duration="7" tween="true" startValue="552,1172" endValue="300,640" ease="Quad.Out"/>
+    <item time="11" type="XY" target="n21" duration="7" tween="true" startValue="300,640" endValue="2,150" ease="Quad.In"/>
+    <item time="18" type="Alpha" target="n21" value="0"/>
+    <item time="14" type="Scale" target="n1" duration="4" tween="true" startValue="1,1" endValue="1.15,1.15" repeat="1" yoyo="true"/>
+  </transition>
+</component>

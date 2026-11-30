@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="shop0001">
+  <resources>
+    <component id="buydlg01" name="BuyDialog.xml" path="/" exported="true"/>
+  </resources>
+</packageDescription>

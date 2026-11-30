@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="760,104">
+  <displayList>
+    <graph id="n0" name="bg" xy="0,0" size="760,104" type="rect" lineSize="3" lineColor="#0d0a12" fillColor="#e6242636" corner="24"/>
+    <text id="n1" name="text" xy="32,0" size="696,104" fontSize="34" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+  </displayList>
+</component>

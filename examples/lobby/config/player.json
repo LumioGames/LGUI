@@ -1,0 +1,5 @@
+{
+  "expPerLevel": 100,
+  "staminaMax": 30,
+  "staminaRegenMs": 300000
+}

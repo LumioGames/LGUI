@@ -2,7 +2,7 @@
 
 <a href="https://lumio.games/studio/"><img src=".github/readme/hero.zh-CN.svg" width="100%" alt="LumioGames 出品 · LGUI：不依赖游戏引擎，在浏览器里把游戏界面做完"></a>
 
-<a href="https://lumiogames.github.io/LGUI/"><img src=".github/readme/play.zh-CN.svg" width="340" alt="在线试玩背包示例"></a>
+<a href="https://lumiogames.github.io/LGUI/"><img src=".github/readme/play.zh-CN.svg" width="340" alt="在线试玩大厅示例"></a>
 
 **[在线试玩](https://lumiogames.github.io/LGUI/)** &nbsp;·&nbsp; **[LumioTemplate](https://github.com/LumioGames/LumioTemplate)** &nbsp;·&nbsp; **[Lumio SDK](https://github.com/LumioGames/LumioSDK)** &nbsp;·&nbsp; [English](README.en.md) &nbsp;·&nbsp; 简体中文
 
@@ -42,23 +42,11 @@ LGUI 是 [LumioGames](https://lumio.games/) 出品的游戏 UI 框架，给 AI A
 
 ### 在线试玩
 
-背包示例的网页版放在 GitHub Pages 上，点开就能玩：**[lumiogames.github.io/LGUI](https://lumiogames.github.io/LGUI/)**。手机上打开转一下屏，能看到界面在横版和竖版之间切换。
+大厅示例的网页版放在 GitHub Pages 上，点开就能玩：**[lumiogames.github.io/LGUI](https://lumiogames.github.io/LGUI/)**。可以直接切换关卡、开始自动战斗并领取结算与宝箱奖励、体验 7 日签到、任务引导、世界频道聊天、体力/金币兑换，还可以在右上角「菜单」里实时切换中英文。
 
-### 30 分钟：从原型图到 Unity 包
+<p align="center"><a href="https://lumiogames.github.io/LGUI/"><img src=".github/readme/showcase.zh-CN.jpg" width="100%" alt="大厅示例：游戏大厅、切换关卡、签到福利、战斗结算"></a></p>
 
-用 Codex 6.1-sol 加 LGUI，从一张原型图开始，做出游戏界面，再导出到 Unity 打包测试，一共 30 分钟。
-
-<p align="center"><img src=".github/readme/demo-compare.zh-CN.jpg" width="100%" alt="左边是原型图，右边是 Unity 打包后实机运行的同一个背包界面"></p>
-
-<p align="center"><img src=".github/readme/demo.gif" width="100%" alt="Unity 打出来的 Windows 包实机录屏：先在横屏窗口里操作，后半段换成竖窗口"></p>
-
-<p align="center"><sub>Unity 打出来的 Windows 包，实机录屏：前半段是横屏窗口，后半段换成竖窗口，界面跟着换版</sub></p>
-
-### 横竖屏
-
-<p align="center"><a href="https://lumiogames.github.io/LGUI/"><img src=".github/readme/showcase.zh-CN.jpg" width="100%" alt="背包示例：同一个界面横屏左右分栏，竖屏上下堆叠"></a></p>
-
-上图是仓库里的[背包示例](examples/inventory/README.md)，两张截图都是 `lgui verify` 在浏览器里截的。同一份 `ui/` 和代码，横屏是左右分栏，竖屏自动换成上下堆叠。示例里有营地、背包、商店、领奖四块，框架的每项功能都用到了。
+上图是仓库里的[大厅示例](examples/lobby/README.md)，四张截图均取自浏览器真实运行画面。整个示例包含 14 个画面、12 个 FairyGUI 包、128 项 AI 拆图资产与 63 项自动化测试，涵盖界面分层、列表、红点、动效、声音、多语言与带字图片、倒计时、本地存档等框架核心能力。
 
 ## 安装
 
@@ -173,7 +161,7 @@ LGUI 是 [LumioGames](https://lumio.games/) 出品的游戏 UI 框架，给 AI A
 | [用户工程目录](plugin/references/project-layout.md) | 工程里每个文件夹放什么，`.lgui/project.json` 的字段 |
 | [接入 Unity](plugin/references/unity.md) | 准备 Unity 和 PuerTS、导出、打 Windows Player |
 | [错误码](plugin/references/error-codes.md) | 每个错误码是什么意思、怎么改 |
-| [背包示例](examples/inventory/README.md) | 每项功能在示例里的哪个位置 |
+| [大厅示例](examples/lobby/README.md) | 14 个完整游戏画面，每项功能在示例里的哪个位置 |
 | [更新记录](CHANGELOG.md) · [参与开发](CONTRIBUTING.md) | |
 
 ## 许可

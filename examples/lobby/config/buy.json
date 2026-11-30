@@ -1,0 +1,12 @@
+{
+  "stamina": {
+    "gems": 50,
+    "amount": 60,
+    "dailyLimit": 5
+  },
+  "gold": {
+    "gems": 100,
+    "amount": 10000,
+    "dailyLimit": 5
+  }
+}

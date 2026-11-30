@@ -1,0 +1,162 @@
+[
+  {
+    "id": "ch1",
+    "scene": "ui://Lobby/sceneForest",
+    "boss": "ui://Lobby/bossGoblin",
+    "totalWaves": 20,
+    "bestWave": 0,
+    "unlocked": true,
+    "chests": [
+      {
+        "wave": 3,
+        "rewards": [
+          {
+            "item": "gold",
+            "count": 500
+          },
+          {
+            "item": "expBook",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "wave": 6,
+        "rewards": [
+          {
+            "item": "gems",
+            "count": 50
+          },
+          {
+            "item": "gold",
+            "count": 1000
+          }
+        ]
+      },
+      {
+        "wave": 20,
+        "rewards": [
+          {
+            "item": "gems",
+            "count": 100
+          },
+          {
+            "item": "summonTicket",
+            "count": 1
+          },
+          {
+            "item": "heroShard",
+            "count": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ch2",
+    "scene": "ui://Lobby/sceneCanyon",
+    "boss": "ui://Lobby/bossGoblin",
+    "totalWaves": 20,
+    "bestWave": 0,
+    "unlocked": true,
+    "chests": [
+      {
+        "wave": 3,
+        "rewards": [
+          {
+            "item": "gold",
+            "count": 800
+          },
+          {
+            "item": "expBook",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "wave": 6,
+        "rewards": [
+          {
+            "item": "gems",
+            "count": 60
+          },
+          {
+            "item": "gold",
+            "count": 1500
+          }
+        ]
+      },
+      {
+        "wave": 20,
+        "rewards": [
+          {
+            "item": "gems",
+            "count": 120
+          },
+          {
+            "item": "summonTicket",
+            "count": 1
+          },
+          {
+            "item": "runeStone",
+            "count": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ch3",
+    "scene": "ui://Lobby/sceneFrost",
+    "boss": "ui://Lobby/bossGoblin",
+    "totalWaves": 20,
+    "bestWave": 0,
+    "unlocked": false,
+    "unlockAfter": "ch2",
+    "chests": [
+      {
+        "wave": 3,
+        "rewards": [
+          {
+            "item": "gold",
+            "count": 1000
+          },
+          {
+            "item": "expBook",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "wave": 6,
+        "rewards": [
+          {
+            "item": "gems",
+            "count": 80
+          },
+          {
+            "item": "gold",
+            "count": 2000
+          }
+        ]
+      },
+      {
+        "wave": 20,
+        "rewards": [
+          {
+            "item": "gems",
+            "count": 150
+          },
+          {
+            "item": "summonTicket",
+            "count": 2
+          },
+          {
+            "item": "equipBox",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+]

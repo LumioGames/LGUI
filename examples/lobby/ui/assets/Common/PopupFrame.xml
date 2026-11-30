@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="960,1280" extention="Label">
+  <displayList>
+    <image id="n0" name="panel" src="img00033" xy="0,0" size="960,1280">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <image id="n1" name="ribbon" src="img00027" xy="170,-36" size="620,108">
+      <relation target="" sidePair="center-center,top-top"/>
+    </image>
+    <text id="n2" name="title" xy="250,-30" size="460,84" fontSize="43" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#341300" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text="">
+      <relation target="" sidePair="center-center,top-top"/>
+    </text>
+    <component id="n3" name="closeButton" src="closebt1" xy="872,16" size="72,72">
+      <relation target="" sidePair="right-right,top-top"/>
+    </component>
+  </displayList>
+  <Label/>
+</component>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="262,34" extention="ProgressBar">
+  <displayList>
+    <loader id="n0" name="track" xy="0,7" size="262,19" url="ui://cmn00001img00028" fill="scaleFree">
+      <relation target="" sidePair="width-width"/>
+    </loader>
+    <loader id="n1" name="bar" xy="0,7" size="262,19" url="ui://cmn00001img00029" fill="scaleFree"/>
+    <text id="n2" name="expText" xy="0,0" size="262,34" fontSize="26" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="1" text="">
+      <relation target="" sidePair="width-width"/>
+    </text>
+  </displayList>
+  <ProgressBar max="100" value="0"/>
+</component>

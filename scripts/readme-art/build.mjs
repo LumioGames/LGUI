@@ -1,17 +1,10 @@
 // 生成 README 用的图片，输出到 .github/readme/（中英文各一套）。图片都由这个脚本生成，不手改。
 // 用法：node scripts/readme-art/build.mjs <截图目录>
 //
-// 截图目录里要有背包示例的截图（先运行 node scripts/sync-examples.mjs，再在 examples/inventory/ 里截）：
-//   lgui verify --view BagView --size desktop            → desktop-landscape.png、desktop-portrait.png
-//                                                           另存为 BagView-land.png、BagView-port-hd.png
-//   lgui verify --view BagView --size desktop --lang en  → desktop-landscape-en.png、desktop-portrait-en.png
-//                                                           另存为 BagView-land.en.png、BagView-port-hd.en.png
-// src/ 里是拿不到第二份的素材：两个群的二维码（来自 LumioGames/.github 的 profile/assets）、
-// 原型图和 Unity 实机录屏的一帧。录屏转成的 demo.gif 不归这个脚本管，是用 ffmpeg 从原视频转的：
-//   ffmpeg -i demo.mp4 -filter_complex "[0:v]trim=1.0:6.0,setpts=PTS-STARTPTS,crop=2940:1750:0:0,scale=640:380,fps=8[a];
-//     [0:v]trim=6.6:11.6,setpts=PTS-STARTPTS,crop=940:1660:1640:100,scale=-2:380,pad=640:380:(ow-iw)/2:0:color=0x12152B,fps=8[b];
-//     [a][b]concat=n=2:v=1:a=0,split[s0][s1];[s0]palettegen=max_colors=96:stats_mode=diff[p];
-//     [s1][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" -an .github/readme/demo.gif
+// 截图目录里要有大厅示例（examples/lobby）的 8 张竖屏截图（中英文各 4 张，540×1200 或 1080×2400，比例 9:20）：
+//   中文：lobby.png、chapter.png、signin.png、result.png
+//   英文：lobby.en.png、chapter.en.png、signin.en.png、result.en.png
+// src/ 里是拿不到第二份的素材：两个群的二维码（来自 LumioGames/.github 的 profile/assets）。
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -21,8 +14,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const src = path.join(here, 'src');
 const shotsDir = path.resolve(process.argv[2] ?? '');
-if (!process.argv[2] || !fs.existsSync(path.join(shotsDir, 'BagView-land.png'))) {
-  console.error('要传截图目录，里面要有 BagView-land.png 等四张截图，见文件开头的说明。');
+if (!process.argv[2] || !fs.existsSync(path.join(shotsDir, 'lobby.png'))) {
+  console.error('要传截图目录，里面要有 lobby.png、chapter.png、signin.png、result.png 及对应 .en.png，见文件开头的说明。');
   process.exit(1);
 }
 const out = path.join(root, '.github/readme');
@@ -309,39 +302,39 @@ const iconAgent = icon(`
 <circle cx="50" cy="47" r="9" fill="${C.violet}"/>
 <path d="M45.8 47.2L48.8 50L54.2 44.4" fill="none" stroke="${C.ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`, C.violet, 'agent');
 
-// ---------- showcase (real screenshots) ----------
-async function showcase(t, land, port, file) {
-  const W = 1600, H = 860;
-  const LS = {x: 64, y: 70, w: 1104, h: 621}, PS = {x: 1214, y: 150, w: 324, h: 576};
+// ---------- showcase (4 real portrait lobby screenshots) ----------
+async function showcase(t, shotFiles, file) {
+  const W = 1600, H = 856;
+  const sw = 288, sh = 640; // exact 9:20 ratio for 1080x2400
+  const padX = 12, padTop = 32, padBot = 26;
+  const pw = sw + padX * 2, ph = sh + padTop + padBot; // 312 x 698
+  const marginX = 74, gap = 68, topY = 44; // 74 + 4*312 + 3*68 + 74 = 1600
+  const phones = shotFiles.map((shot, i) => {
+    const bx = marginX + i * (pw + gap);
+    return {bx, by: topY, sx: bx + padX, sy: topY + padTop, shot, label: t.labels[i]};
+  });
   const bg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.ink}"/><stop offset="1" stop-color="${C.ink2}"/></linearGradient>
-  <radialGradient id="g1" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.primary}" stop-opacity=".45"/><stop offset="1" stop-color="${C.primary}" stop-opacity="0"/></radialGradient>
-  <radialGradient id="g2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.violet}" stop-opacity=".20"/><stop offset="1" stop-color="${C.violet}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g1" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.primary}" stop-opacity=".48"/><stop offset="1" stop-color="${C.primary}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.teal}" stop-opacity=".18"/><stop offset="1" stop-color="${C.teal}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.amber}" stop-opacity=".14"/><stop offset="1" stop-color="${C.amber}" stop-opacity="0"/></radialGradient>
   <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.3" fill="#8CA0FF" fill-opacity=".16"/></pattern>
-  <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#000" flood-opacity=".55"/></filter>
+  <filter id="sh" x="-15%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#000" flood-opacity=".55"/></filter>
 </defs>
 <rect width="${W}" height="${H}" fill="url(#bg)"/><rect width="${W}" height="${H}" fill="url(#dots)"/>
-<circle cx="1380" cy="160" r="480" fill="url(#g1)"/><circle cx="160" cy="860" r="520" fill="url(#g2)"/>
-<rect filter="url(#sh)" x="${LS.x - 14}" y="${LS.y - 14}" width="${LS.w + 28}" height="${LS.h + 28}" rx="22" fill="${C.panel}" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
-<rect filter="url(#sh)" x="${PS.x - 14}" y="${PS.y - 40}" width="${PS.w + 28}" height="${PS.h + 80}" rx="44" fill="${C.panel}" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
-<rect x="${PS.x + PS.w / 2 - 36}" y="${PS.y - 26}" width="72" height="10" rx="5" fill="#000" opacity=".6"/>
-<g transform="translate(1191 420)">
-  <circle r="30" fill="${C.ink}" stroke="${C.teal}" stroke-width="2.5"/>
-  <path d="M-13 -4A14.5 14.5 0 0 1 12 -9M13 4A14.5 14.5 0 0 1 -12 9" fill="none" stroke="${C.teal}" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M12 -17V-8H3M-12 17V8H-3" fill="none" stroke="${C.teal}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="${LS.x}" y="${LS.y + LS.h + 70}" font-family="${SANS}" font-size="24" font-weight="700" fill="${C.text}">${t.land}<tspan dx="14" font-family="${MONO}" font-size="20" font-weight="400" fill="${C.teal}">1920 × 1080</tspan></text>
-<text x="${PS.x + PS.w / 2}" y="${PS.y + PS.h + 86}" text-anchor="middle" font-family="${SANS}" font-size="24" font-weight="700" fill="${C.text}">${t.port}<tspan dx="12" font-family="${MONO}" font-size="20" font-weight="400" fill="${C.teal}">1080 × 1920</tspan></text>
-<text x="${LS.x + LS.w}" y="${LS.y + LS.h + 70}" text-anchor="end" font-family="${SANS}" font-size="18" fill="${C.muted}">${t.note}</text>
+<circle cx="320" cy="120" r="460" fill="url(#g1)"/><circle cx="1320" cy="140" r="420" fill="url(#g2)"/><circle cx="800" cy="860" r="480" fill="url(#g3)"/>
+${phones.map(p => `
+<rect filter="url(#sh)" x="${p.bx}" y="${p.by}" width="${pw}" height="${ph}" rx="36" fill="${C.panel}" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
+<rect x="${p.bx + pw / 2 - 34}" y="${p.by + 11}" width="68" height="9" rx="4.5" fill="#000" opacity=".6"/>
+<text x="${p.bx + pw / 2}" y="${p.by + ph + 42}" text-anchor="middle" font-family="${SANS}" font-size="22" font-weight="700" fill="${C.text}">${p.label}</text>`).join('')}
+<text x="${W / 2}" y="${H - 24}" text-anchor="middle" font-family="${SANS}" font-size="17" fill="${C.muted}"><tspan font-family="${MONO}" fill="${C.teal}">1080 × 2400</tspan><tspan dx="14">${t.note}</tspan></text>
 </svg>`;
   const rounded = (w, h, r) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${r}" fill="#fff"/></svg>`);
-  const fit = async (src, w, h, r) => sharp(src).resize(w, h).composite([{input: rounded(w, h, r), blend: 'dest-in'}]).png().toBuffer();
-  const img = await sharp(Buffer.from(bg)).composite([
-    {input: await fit(land, LS.w, LS.h, 10), left: LS.x, top: LS.y},
-    {input: await fit(port, PS.w, PS.h, 18), left: PS.x, top: PS.y},
-  ]).flatten({background: C.ink}).jpeg({quality: 86, mozjpeg: true}).toBuffer();
+  const fit = async (srcFile, w, h, r) => sharp(srcFile).resize(w, h).composite([{input: rounded(w, h, r), blend: 'dest-in'}]).png().toBuffer();
+  const layers = await Promise.all(phones.map(async p => ({input: await fit(p.shot, sw, sh, 20), left: p.sx, top: p.sy})));
+  const img = await sharp(Buffer.from(bg)).composite(layers).flatten({background: C.ink}).jpeg({quality: 88, mozjpeg: true}).toBuffer();
   fs.writeFileSync(path.join(out, file), img);
 }
 
@@ -362,39 +355,6 @@ function playButton(t) {
 </svg>`;
 }
 
-// ---------- prototype → Unity comparison ----------
-async function demoCompare(t, proto, unity, file) {
-  const H = 400, W = 1662, top = 96;
-  const P = {w: Math.round(964 / 604 * H), h: H}, U = {w: Math.round(2940 / 1750 * H), h: H};
-  const px = 56, ux = W - 56 - U.w, mid = (px + P.w + ux) / 2;
-  const bg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${top + H + 64}">
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.ink}"/><stop offset="1" stop-color="${C.ink2}"/></linearGradient>
-  <radialGradient id="g1" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.primary}" stop-opacity=".45"/><stop offset="1" stop-color="${C.primary}" stop-opacity="0"/></radialGradient>
-  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.3" fill="#8CA0FF" fill-opacity=".16"/></pattern>
-  <linearGradient id="ar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.violet}"/><stop offset="1" stop-color="${C.teal}"/></linearGradient>
-</defs>
-<rect width="100%" height="100%" fill="url(#bg)"/><rect width="100%" height="100%" fill="url(#dots)"/>
-<circle cx="${mid}" cy="${top + H / 2}" r="420" fill="url(#g1)"/>
-<text x="${px}" y="${top - 26}" font-family="${SANS}" font-size="26" font-weight="800" fill="${C.text}">${t.left}</text>
-<text x="${ux}" y="${top - 26}" font-family="${SANS}" font-size="26" font-weight="800" fill="${C.text}">${t.right}</text>
-<rect x="${px - 8}" y="${top - 8}" width="${P.w + 16}" height="${H + 16}" rx="18" fill="${C.panel}" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
-<rect x="${ux - 8}" y="${top - 8}" width="${U.w + 16}" height="${H + 16}" rx="18" fill="${C.panel}" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
-<path d="M${px + P.w + 22} ${top + H / 2}H${ux - 34}" stroke="${C.teal}" stroke-opacity=".75" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
-<path d="M${ux - 46} ${top + H / 2 - 12}L${ux - 30} ${top + H / 2}L${ux - 46} ${top + H / 2 + 12}" fill="none" stroke="${C.teal}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="${mid}" y="${top + H / 2 - 22}" text-anchor="middle" font-family="${SANS}" font-size="30" font-weight="800" fill="${C.teal}">${t.time}</text>
-<text x="${mid}" y="${top + H / 2 + 44}" text-anchor="middle" font-family="${SANS}" font-size="15" font-weight="600" fill="${C.muted}">${t.tool}</text>
-</svg>`;
-  const rounded = (w, h, r) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${r}" fill="#fff"/></svg>`);
-  const fit = async (src, crop, w, h) => sharp(src).extract(crop).resize(w, h).composite([{input: rounded(w, h, 10), blend: 'dest-in'}]).png().toBuffer();
-  const img = await sharp(Buffer.from(bg)).composite([
-    {input: await fit(proto, {left: 0, top: 0, width: 964, height: 604}, P.w, P.h), left: px, top},
-    {input: await fit(unity, {left: 0, top: 0, width: 1470, height: 875}, U.w, U.h), left: ux, top},
-  ]).flatten({background: C.ink}).jpeg({quality: 72, mozjpeg: true}).toBuffer();
-  fs.writeFileSync(path.join(out, file), img);
-}
-
 // ---------- 中英文两套 ----------
 const QQ = {accent: C.violet, qr: qrPath('qr-qq.svg'), fill: [C.primary, '#8A93F5'], ink: '#fff'};
 const FEISHU = {accent: C.amber, qr: qrPath('qr-feishu.svg'), fill: [C.amber, '#FFCF94'], ink: '#2A1D0E'};
@@ -413,10 +373,9 @@ const sets = {
     qq: {title: 'QQ 交流群', sub: '群号 972220164 · 什么都能聊', aria: '扫码或点击加入 QQ 交流群 972220164', label: '加入 QQ 群'},
     feishu: {title: 'LumioGame 开发者社区', sub: '飞书话题群 · 玩法、内容、发布', aria: '扫码或点击加入飞书话题群 LumioGame 开发者社区', label: '加入飞书群'},
     brand: {aria: 'LumioGames 出品 · Lumio，游戏创造快乐 · lumio.games', l1: 'LGUI 由 LumioGames 出品', l2: 'Lumio · 游戏创造快乐', cta: '访问官网 lumio.games'},
-    play: {aria: '在线试玩背包示例', l1: '在线试玩背包示例', l2: '浏览器打开就能玩 · lumiogames.github.io/LGUI'},
-    showcase: {land: '横屏', port: '竖屏', note: '同一份 ui/ 和代码，转屏时自动换版'},
-    compare: {left: '原型图', right: 'Unity 打包后实机运行', time: '30 分钟', tool: 'Codex 6.1-sol + LGUI'},
-    shots: ['BagView-land.png', 'BagView-port-hd.png'],
+    play: {aria: '在线试玩大厅示例', l1: '在线试玩大厅示例', l2: '浏览器打开就能玩 · lumiogames.github.io/LGUI'},
+    showcase: {labels: ['游戏大厅', '切换关卡', '签到福利', '战斗结算'], note: '14 个完整画面 · 128 项 AI 拆图资产 · 中英双语实时切换'},
+    shots: ['lobby.png', 'chapter.png', 'signin.png', 'result.png'],
   },
   en: {
     hero: {
@@ -433,10 +392,9 @@ const sets = {
     qq: {title: 'QQ group', sub: 'Group 972220164 · anything goes', aria: 'Scan or click to join QQ group 972220164', label: 'Join QQ group', cx: 124, arrowX: 214},
     feishu: {title: 'LumioGame community', sub: 'Feishu group · games &amp; publishing', aria: 'Scan or click to join the LumioGame community on Feishu', label: 'Join Feishu group', cx: 122, arrowX: 222},
     brand: {aria: 'Made by LumioGames · Lumio, games bring joy · lumio.games', l1: 'LGUI is made by LumioGames', l2: 'Lumio · Games bring joy', cta: 'Visit lumio.games'},
-    play: {aria: 'Try the inventory demo online', l1: 'Try the live demo', l2: 'Runs in your browser, nothing to install'},
-    showcase: {land: 'Landscape', port: 'Portrait', note: 'Same ui/ and code; the layout switches when the screen turns'},
-    compare: {left: 'Prototype', right: 'Unity build, running on Windows', time: '30 minutes', tool: 'Codex 6.1-sol + LGUI'},
-    shots: ['BagView-land.en.png', 'BagView-port-hd.en.png'],
+    play: {aria: 'Try the lobby demo online', l1: 'Try the live demo', l2: 'Runs in your browser, nothing to install'},
+    showcase: {labels: ['Game Lobby', 'Chapters', 'Daily Check-in', 'Battle Result'], note: '14 screens · 128 sliced AI art assets · Live EN / ZH switch'},
+    shots: ['lobby.en.png', 'chapter.en.png', 'signin.en.png', 'result.en.png'],
   },
 };
 function studioCard(lang) {
@@ -483,8 +441,7 @@ for (const [lang, t] of Object.entries(sets)) {
   write(`studio-card.${lang}.svg`, studioCard(lang));
   write(`brand.${lang}.svg`, brandCard(t.brand));
   write(`play.${lang}.svg`, playButton(t.play));
-  await showcase(t.showcase, path.join(shotsDir, t.shots[0]), path.join(shotsDir, t.shots[1]), `showcase.${lang}.jpg`);
-  await demoCompare(t.compare, path.join(src, 'prototype.jpg'), path.join(src, 'unity-frame.jpg'), `demo-compare.${lang}.jpg`);
+  await showcase(t.showcase, t.shots.map(f => path.join(shotsDir, f)), `showcase.${lang}.jpg`);
 }
 write('icon-browser.svg', iconBrowser);
 write('icon-adapter.svg', iconAdapter);

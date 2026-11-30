@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="266,24" extention="ProgressBar">
+  <displayList>
+    <image id="n0" name="bg" src="img00028" xy="0,0" size="266,24">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <image id="n1" name="bar" src="img00029" xy="0,0" size="266,24">
+      <relation target="" sidePair="height-height"/>
+    </image>
+  </displayList>
+  <ProgressBar max="100" value="0"/>
+</component>

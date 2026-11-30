@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="40,40">
+  <displayList>
+    <image id="n0" name="dot" src="img00014" xy="0,0" size="40,40">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <text id="n2" name="mark" xy="0,0" size="40,40" fontSize="28" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#5a0000" strokeSize="2" text="!">
+      <relation target="" sidePair="width-width,height-height"/>
+    </text>
+    <text id="n1" name="count" xy="0,0" size="40,40" fontSize="20" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" visible="false" text="">
+      <relation target="" sidePair="width-width,height-height"/>
+    </text>
+  </displayList>
+</component>

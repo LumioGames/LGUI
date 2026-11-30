@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="lobby001">
+  <resources>
+    <component id="lobbypn1" name="LobbyPanel.xml" path="/" exported="true"/>
+    <component id="topbar01" name="TopBar.xml" path="/" exported="true"/>
+    <component id="actentr1" name="ActivityEntry.xml" path="/" exported="true"/>
+    <component id="tabitem1" name="TabItem.xml" path="/" exported="true"/>
+    <component id="roundbt1" name="RoundButton.xml" path="/"/>
+    <component id="avatarb1" name="AvatarButton.xml" path="/"/>
+    <component id="adfreeb1" name="AdFreeButton.xml" path="/"/>
+    <component id="expbar01" name="ExpBar.xml" path="/"/>
+    <component id="chaprib1" name="ChapterRibbon.xml" path="/"/>
+    <component id="stagebt1" name="StageButton.xml" path="/"/>
+    <component id="chestnd1" name="ChestNode.xml" path="/"/>
+    <component id="progdot1" name="ProgressDots.xml" path="/"/>
+    <component id="questbr1" name="QuestBar.xml" path="/"/>
+    <component id="modebtn1" name="ModeButton.xml" path="/"/>
+    <component id="modecar1" name="ModeCarousel.xml" path="/"/>
+    <component id="summonb1" name="SummonButton.xml" path="/"/>
+    <component id="startbt1" name="StartButton.xml" path="/"/>
+    <component id="dungeon1" name="DungeonButton.xml" path="/"/>
+    <component id="chatbar1" name="ChatBar.xml" path="/"/>
+    <component id="tabplc01" name="TabPlaceholder.xml" path="/"/>
+    <image id="img00000" name="iconFirstPay.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00001" name="iconVipCard.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00002" name="iconPiggyBank.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00003" name="iconAdPrivilege.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00004" name="iconFund.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00005" name="iconGiftPack.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00006" name="iconBattlePass.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00007" name="iconGemRush.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00008" name="iconStarChest.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00009" name="iconLimitedSummon.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00010" name="iconArchery.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00011" name="iconCalendar.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00023" name="tabShop.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00024" name="tabHero.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00025" name="tabBattle.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00026" name="tabEquip.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00027" name="tabCastle.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00028" name="tabGuild.png" path="/" exported="true" width="128" height="128"/>
+    <image id="img00029" name="chestA.png" path="/" exported="true" width="132" height="132"/>
+    <image id="img00031" name="chestB.png" path="/" exported="true" width="132" height="132"/>
+    <image id="img00033" name="chestC.png" path="/" exported="true" width="146" height="132"/>
+    <image id="img00030" name="chestAOpen.png" path="/" exported="true" width="132" height="132"/>
+    <image id="img00032" name="chestBOpen.png" path="/" exported="true" width="132" height="132"/>
+    <image id="img00034" name="chestCOpen.png" path="/" exported="true" width="146" height="132"/>
+    <image id="img00012" name="iconQuest.png" path="/" exported="true" width="88" height="88"/>
+    <image id="img00013" name="iconFriend.png" path="/" exported="true" width="88" height="88"/>
+    <image id="img00014" name="iconMenu.png" path="/" exported="true" width="88" height="88"/>
+    <image id="img00015" name="iconTraining.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00016" name="iconArena.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00017" name="iconRank.png" path="/" exported="true" width="120" height="120"/>
+    <image id="img00018" name="iconEndless.png" path="/" exported="true" width="140" height="110"/>
+    <image id="img00019" name="iconChat.png" path="/" exported="true" width="64" height="48"/>
+    <image id="img00020" name="iconAdFree.png" path="/" exported="true" width="72" height="64"/>
+    <image id="img00021" name="iconPower.png" path="/" exported="true" width="80" height="80"/>
+    <image id="img00022" name="iconScroll.png" path="/" exported="true" width="72" height="72"/>
+    <image id="img00035" name="roundButtonBg.png" path="/" exported="true" width="88" height="88"/>
+    <image id="img00036" name="bubble.png" path="/" exported="true" width="96" height="88"/>
+    <image id="img00037" name="progressDotOn.png" path="/" exported="true" width="16" height="16"/>
+    <image id="img00038" name="progressDotOff.png" path="/" exported="true" width="16" height="16"/>
+    <image id="img00039" name="pageDotOn.png" path="/" exported="true" width="12" height="12"/>
+    <image id="img00040" name="pageDotOff.png" path="/" exported="true" width="12" height="12"/>
+    <image id="img00041" name="arrowRight.png" path="/" exported="true" width="24" height="32"/>
+    <image id="img00042" name="iconFramePurple.png" path="/" exported="true" width="84" height="84"/>
+    <image id="img00045" name="costPill.png" path="/" exported="true" width="51" height="50" scale="9grid" scale9grid="25,0,1,50"/>
+    <image id="img00047" name="questBar.png" path="/" exported="true" width="47" height="94" scale="9grid" scale9grid="0,0,1,94"/>
+    <image id="img00043" name="btnYellowLarge.png" path="/" exported="true" width="187" height="186" scale="9grid" scale9grid="93,0,1,186"/>
+    <image id="img00046" name="ribbonRed.png" path="/" exported="true" width="129" height="70" scale="9grid" scale9grid="48,0,1,70"/>
+    <image id="img00048" name="chatBar.png" path="/" exported="true" width="33" height="70" scale="9grid" scale9grid="16,0,1,70"/>
+    <image id="img00052" name="carouselCard.png" path="/" exported="true" width="31" height="61" scale="9grid" scale9grid="30,30,1,1"/>
+    <image id="img00049" name="tabBarBg.png" path="/" exported="true" width="421" height="180"/>
+    <image id="img00050" name="tabSelectedBg.png" path="/" exported="true" width="41" height="41" scale="9grid" scale9grid="20,20,1,1"/>
+    <image id="img00051" name="tabDivider.png" path="/" exported="true" width="4" height="17" scale="9grid" scale9grid="0,8,4,1"/>
+    <image id="img00053" name="sidePanel.png" path="/" exported="true" width="134" height="121" scale="9grid" scale9grid="0,60,134,1"/>
+    <image id="img00055" name="dungeonBase.png" path="/" exported="true" width="186" height="132"/>
+    <image id="img00054" name="platformShadow.png" path="/" exported="true" width="480" height="80"/>
+    <image id="img00056" name="lobbyBg.png" path="/" exported="true" width="1080" height="2600"/>
+    <image id="img00057" name="sceneForest.png" path="/" exported="true" width="590" height="546"/>
+    <image id="img00058" name="sceneCanyon.png" path="/" exported="true" width="590" height="546"/>
+    <image id="img00059" name="sceneFrost.png" path="/" exported="true" width="590" height="546"/>
+    <image id="img00060" name="bossGoblin.png" path="/" exported="true" width="156" height="168"/>
+    <image id="img00061" name="summonHero.png" path="/" exported="true" width="258" height="234"/>
+    <image id="img00062" name="dungeonPortal.png" path="/" exported="true" width="186" height="150"/>
+    <image id="art00000" name="dungeonPortalSwirl.png" path="/" exported="true" width="96" height="96"/>
+  </resources>
+  <publish name="Lobby" maxAtlasSize="4096"/>
+</packageDescription>

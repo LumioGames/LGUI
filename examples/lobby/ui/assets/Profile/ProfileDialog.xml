@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="mask" xy="-540,-600" size="2160,3600" type="rect" lineSize="0" fillColor="#b3000000"/>
+    <component id="n1" name="frame" pkg="cmn00001" src="popfrm01" xy="120,640" size="840,1040"><Label title="玩家信息"/></component>
+    <loader id="n2" name="avatar" xy="194,794" size="252,250" align="center" vAlign="middle" fill="scale"/>
+    <loader id="n3" name="avatarFrame" xy="180,780" size="280,280" url="ui://Common/avatarFrame" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <loader id="n4" name="levelBadge" xy="169,949" size="106,108" url="ui://Common/levelBadge" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <text id="n5" name="levelText" xy="169,949" size="106,108" fontSize="48" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+    <text id="n6" name="nameText" xy="500,800" size="400,80" fontSize="44" color="#ffffff" vAlign="middle" autoSize="ellipsis" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+    <text id="n7" name="uidText" xy="500,904" size="320,80" fontSize="32" color="#ffffff" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <component id="n8" name="copyButton" src="copybtn1" xy="836,912" size="64,64"/>
+    <component id="n9" name="expBar" pkg="cmn00001" src="progbar1" xy="180,1160" size="720,40"><ProgressBar value="0" max="100"/></component>
+    <text id="n10" name="expText" xy="180,1140" size="720,80" fontSize="32" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <loader id="n11" name="powerIcon" xy="300,1290" size="100,100" url="ui://Lobby/iconPower" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <text id="n12" name="powerText" xy="410,1280" size="380,120" fontSize="56" color="#ffe25a" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#3b0a00" strokeSize="3" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+  </displayList>
+  <transition name="popupIn" autoPlay="true">
+    <item time="0" type="Pivot" value="0.5,0.5"/>
+    <item time="0" type="Scale" duration="6" tween="true" startValue="0.8,0.8" endValue="1,1" ease="Back.Out"/>
+    <item time="0" type="Alpha" duration="6" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

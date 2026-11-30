@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="212,52" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <image id="n0" name="bar" src="img00043" xy="24,5" size="182,46">
+      <relation target="" sidePair="width-width"/>
+    </image>
+    <loader id="n1" name="icon" xy="-5,-5" size="58,62" align="center" vAlign="middle" fill="scale"/>
+    <text id="n2" name="amount" xy="54,5" size="152,46" fontSize="34" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text="">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <image id="n3" name="plus" src="img00016" xy="24,32" size="28,28"/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+</component>

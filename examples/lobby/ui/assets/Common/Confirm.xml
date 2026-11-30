@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="900,620">
+  <displayList>
+    <image id="n0" name="panel" src="img00033" xy="0,0" size="900,620"/>
+    <image id="n5" name="ribbon" src="img00027" xy="170,-36" size="560,108"/>
+    <text id="n1" name="title" xy="230,-30" size="440,84" fontSize="43" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#341300" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text="提示"/>
+    <text id="n2" name="message" xy="60,120" size="780,300" fontSize="32" color="#3a2a1a" align="center" vAlign="middle" autoSize="height" text=""/>
+    <component id="n3" name="cancel" src="bluebt01" xy="150,480" size="260,80"><Button title="取消"/></component>
+    <component id="n4" name="ok" src="yellbt01" xy="490,480" size="260,80"><Button title="确定"/></component>
+  </displayList>
+</component>

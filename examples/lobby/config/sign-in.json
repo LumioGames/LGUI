@@ -1,0 +1,54 @@
+{
+  "days": [
+    [
+      {
+        "item": "gold",
+        "count": 1000
+      }
+    ],
+    [
+      {
+        "item": "gems",
+        "count": 20
+      }
+    ],
+    [
+      {
+        "item": "staminaPack",
+        "count": 1
+      }
+    ],
+    [
+      {
+        "item": "expBook",
+        "count": 3
+      }
+    ],
+    [
+      {
+        "item": "gold",
+        "count": 2000
+      }
+    ],
+    [
+      {
+        "item": "gems",
+        "count": 50
+      }
+    ],
+    [
+      {
+        "item": "summonTicket",
+        "count": 1
+      },
+      {
+        "item": "gems",
+        "count": 100
+      },
+      {
+        "item": "heroShard",
+        "count": 20
+      }
+    ]
+  ]
+}
