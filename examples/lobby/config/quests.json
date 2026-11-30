@@ -1,0 +1,54 @@
+[
+  {
+    "id": "wall1",
+    "kind": "main",
+    "target": 1,
+    "progress": 0,
+    "goto": "M09",
+    "rewards": [
+      {
+        "item": "gems",
+        "count": 10
+      }
+    ]
+  },
+  {
+    "id": "kill50",
+    "kind": "main",
+    "target": 50,
+    "progress": 32,
+    "goto": "M09",
+    "rewards": [
+      {
+        "item": "gold",
+        "count": 1000
+      }
+    ]
+  },
+  {
+    "id": "signIn1",
+    "kind": "daily",
+    "target": 1,
+    "progress": 1,
+    "goto": "R06",
+    "rewards": [
+      {
+        "item": "gems",
+        "count": 10
+      }
+    ]
+  },
+  {
+    "id": "play3",
+    "kind": "daily",
+    "target": 3,
+    "progress": 1,
+    "goto": "M09",
+    "rewards": [
+      {
+        "item": "staminaPack",
+        "count": 1
+      }
+    ]
+  }
+]

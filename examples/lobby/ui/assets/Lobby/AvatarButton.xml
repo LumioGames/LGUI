@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="149,146" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <loader id="n0" name="icon" xy="7,7" size="134,132" align="center" vAlign="middle" fill="scale"/>
+    <loader id="n1" name="frame" xy="0,0" size="149,146" url="ui://cmn00001img00012" align="center" vAlign="middle" fill="scaleFree"/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+</component>

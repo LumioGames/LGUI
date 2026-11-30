@@ -2,7 +2,7 @@
 
 <a href="https://lumio.games/studio/"><img src=".github/readme/hero.en.svg" width="100%" alt="Made by LumioGames · LGUI: no game engine needed, build game UI in a browser"></a>
 
-<a href="https://lumiogames.github.io/LGUI/"><img src=".github/readme/play.en.svg" width="340" alt="Try the inventory demo online"></a>
+<a href="https://lumiogames.github.io/LGUI/"><img src=".github/readme/play.en.svg" width="340" alt="Try the lobby demo online"></a>
 
 **[Live demo](https://lumiogames.github.io/LGUI/)** &nbsp;·&nbsp; **[LumioTemplate](https://github.com/LumioGames/LumioTemplate)** &nbsp;·&nbsp; **[Lumio SDK](https://github.com/LumioGames/LumioSDK)** &nbsp;·&nbsp; English &nbsp;·&nbsp; [简体中文](README.md)
 
@@ -42,23 +42,11 @@ When you ship, `lgui unity export` exports the same screens and code to Unity, a
 
 ### Live demo
 
-The web build of the inventory example is on GitHub Pages: **[lumiogames.github.io/LGUI](https://lumiogames.github.io/LGUI/)**. Open it on a phone and turn the screen to watch the layout switch between landscape and portrait.
+The web build of the lobby example is live on GitHub Pages: **[lumiogames.github.io/LGUI](https://lumiogames.github.io/LGUI/)**. Switch chapters, run auto-battles and claim result and chest rewards, try the 7-day check-in, quests, world chat, and stamina/gold exchange — or open **Menu** (top right) to switch between English and Chinese live.
 
-### 30 minutes from prototype to Unity build
+<p align="center"><a href="https://lumiogames.github.io/LGUI/"><img src=".github/readme/showcase.en.jpg" width="100%" alt="Lobby example: Game Lobby, Chapters, Daily Check-in, Battle Result"></a></p>
 
-With Codex 6.1-sol and LGUI, we went from one prototype image to a working game screen, exported it to Unity and tested the build, in 30 minutes.
-
-<p align="center"><img src=".github/readme/demo-compare.en.jpg" width="100%" alt="Left: the prototype image. Right: the same inventory screen running in the Unity build"></p>
-
-<p align="center"><img src=".github/readme/demo.gif" width="100%" alt="Recording of the Unity Windows build: a landscape window first, then a portrait window"></p>
-
-<p align="center"><sub>Recording of the Unity Windows build. A landscape window first, then a portrait window; the layout switches with it.</sub></p>
-
-### Landscape and portrait
-
-<p align="center"><a href="https://lumiogames.github.io/LGUI/"><img src=".github/readme/showcase.en.jpg" width="100%" alt="Inventory example: side-by-side panels in landscape, stacked panels in portrait"></a></p>
-
-This is the [inventory example](examples/inventory/README.md) in this repository; both screenshots were taken in the browser by `lgui verify`. The same `ui/` and code put the panels side by side in landscape and stack them in portrait. The example has a camp, a bag, a shop and rewards, and uses every feature of the framework.
+This is the [lobby example](examples/lobby/README.md) in this repository; all four screenshots are live browser captures. It includes 14 screens across 12 FairyGUI packages, 128 sliced AI art assets, and 63 automated tests, covering layers, lists, red dots, transitions, audio, localization with localized title images, countdowns, and local saves.
 
 ## Install
 
@@ -175,7 +163,7 @@ The docs are written in Chinese.
 | [Project layout](plugin/references/project-layout.md) | What goes in each project folder, the fields of `.lgui/project.json` |
 | [Unity integration](plugin/references/unity.md) | Preparing Unity and PuerTS, exporting, building the Windows Player |
 | [Error codes](plugin/references/error-codes.md) | What each error code means and how to fix it |
-| [Inventory example](examples/inventory/README.md) | Where each feature shows up in the example |
+| [Lobby example](examples/lobby/README.md) | 14 game screens and where each feature shows up in the example |
 | [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) | |
 
 ## License

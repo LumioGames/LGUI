@@ -1,0 +1,54 @@
+{
+  "gems": {
+    "icon": "ui://Common/gem",
+    "quality": "epic"
+  },
+  "gold": {
+    "icon": "ui://Common/gold",
+    "quality": "common"
+  },
+  "stamina": {
+    "icon": "ui://Common/stamina",
+    "quality": "common"
+  },
+  "exp": {
+    "icon": "ui://Common/expBook",
+    "quality": "common"
+  },
+  "goldPile": {
+    "icon": "ui://Common/goldPile",
+    "quality": "rare"
+  },
+  "gemPile": {
+    "icon": "ui://Common/gemPile",
+    "quality": "legend"
+  },
+  "expBook": {
+    "icon": "ui://Common/expBook",
+    "quality": "rare"
+  },
+  "staminaPack": {
+    "icon": "ui://Common/staminaPack",
+    "quality": "rare"
+  },
+  "heroShard": {
+    "icon": "ui://Common/heroShard",
+    "quality": "epic"
+  },
+  "runeStone": {
+    "icon": "ui://Common/runeStone",
+    "quality": "epic"
+  },
+  "summonTicket": {
+    "icon": "ui://Common/summonTicket",
+    "quality": "legend"
+  },
+  "speedUp": {
+    "icon": "ui://Common/speedUp",
+    "quality": "common"
+  },
+  "equipBox": {
+    "icon": "ui://Common/equipBox",
+    "quality": "epic"
+  }
+}

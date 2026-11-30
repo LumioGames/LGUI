@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="mask" xy="-540,-600" size="2160,3600" type="rect" lineSize="0" fillColor="#b3000000"/>
+    <component id="n1" name="frame" pkg="cmn00001" src="popfrm01" xy="60,750" size="960,900" visible="false" touchable="false"><Label title="获得物品"/></component>
+    <loader id="n2" name="rays" xy="240,500" size="600,600" url="ui://Common/rayBurst" align="center" vAlign="middle" fill="scale" pivot="0.5,0.5" touchable="false"/>
+    <loader id="n3" name="titleImage" xy="240,640" size="600,160" pivot="0.5,0.5" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <list id="n4" name="items" xy="140,920" size="800,400" pivot="0.5,0.5" layout="flow_hz" lineGap="40" colGap="40" align="center" vAlign="middle" defaultItem="ui://cmn00001itemslt1" overflow="scroll" scrollBar="hidden" touchable="false"/>
+    <text id="n5" name="hint" xy="240,1800" size="600,72" fontSize="29" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" touchable="false" text="点击任意处继续"/>
+  </displayList>
+  <transition name="rewardIn" autoPlay="true">
+    <item time="0" type="Alpha" target="n0" duration="5" tween="true" startValue="0" endValue="1"/>
+    <item time="0" type="Alpha" target="n2" duration="6" tween="true" startValue="0" endValue="1"/>
+    <item time="6" type="Rotation" target="n2" duration="192" tween="true" startValue="0" endValue="360" ease="Linear" repeat="-1"/>
+    <item time="0" type="Scale" target="n3" duration="5" tween="true" startValue="0,0" endValue="1.1,1.1" ease="Quad.Out"/>
+    <item time="5" type="Scale" target="n3" duration="3" tween="true" startValue="1.1,1.1" endValue="1,1"/>
+    <item time="0" type="Scale" target="n4" value="0,0"/>
+    <item time="2" type="Scale" target="n4" duration="5" tween="true" startValue="0,0" endValue="1.1,1.1" ease="Quad.Out"/>
+    <item time="7" type="Scale" target="n4" duration="3" tween="true" startValue="1.1,1.1" endValue="1,1"/>
+    <item time="0" type="Alpha" target="n5" value="0"/>
+    <item time="10" type="Alpha" target="n5" duration="6" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

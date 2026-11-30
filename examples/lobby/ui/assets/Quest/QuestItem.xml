@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="832,260">
+  <displayList>
+    <image id="n0" name="bg" src="img00000" xy="0,0" size="832,260"/>
+    <text id="n1" name="title" xy="36,24" size="520,52" fontSize="32" color="#ffffff" vAlign="middle" autoSize="ellipsis" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <component id="n2" name="bar" pkg="cmn00001" src="progbar1" xy="36,96" size="500,32"/>
+    <text id="n3" name="progressText" xy="36,88" size="500,48" fontSize="26" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="1" text=""/>
+    <loader id="n4" name="rewardIcon" xy="36,156" size="84,84" align="center" vAlign="middle" fill="scale"/>
+    <text id="n5" name="rewardCount" xy="128,170" size="260,56" fontSize="30" color="#ffffff" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <component id="n6" name="actionButton" src="questbtn" xy="580,78" size="220,104"/>
+  </displayList>
+</component>

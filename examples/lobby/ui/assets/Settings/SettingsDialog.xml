@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="mask" xy="-540,-600" size="2160,3600" type="rect" lineSize="0" fillColor="#b3000000"/>
+    <component id="n1" name="frame" pkg="cmn00001" src="popfrm01" xy="120,600" size="840,1200"><Label title="设置"/></component>
+    <image id="n2" name="musicIcon" src="img00000" xy="200,800" size="48,48"/>
+    <text id="n3" name="musicLabel" xy="264,760" size="128,128" fontSize="32" color="#ffffff" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text="音乐"/>
+    <component id="n4" name="musicSlider" pkg="cmn00001" src="slider01" xy="404,800" size="340,48"><Slider value="100" max="100"/></component>
+    <component id="n5" name="musicToggle" src="sndtgl01" xy="784,798" size="96,52"/>
+    <image id="n6" name="sfxIcon" src="img00001" xy="200,960" size="48,48"/>
+    <text id="n7" name="sfxLabel" xy="264,920" size="128,128" fontSize="32" color="#ffffff" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text="音效"/>
+    <component id="n8" name="sfxSlider" pkg="cmn00001" src="slider01" xy="404,960" size="340,48"><Slider value="100" max="100"/></component>
+    <component id="n9" name="sfxToggle" src="sndtgl01" xy="784,958" size="96,52"/>
+    <image id="n10" name="languageIcon" src="img00002" xy="200,1140" size="48,48"/>
+    <text id="n11" name="languageLabel" xy="258,1100" size="162,128" fontSize="32" color="#ffffff" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text="语言"/>
+    <component id="n12" name="languageBox" pkg="cmn00001" src="combo001" xy="428,1126" size="452,76">
+      <ComboBox title="简体中文">
+        <item title="简体中文"/>
+        <item title="English"/>
+      </ComboBox>
+    </component>
+    <text id="n13" name="versionText" xy="200,1660" size="680,56" fontSize="29" color="#e6ecf5" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" text="v0.1.0"/>
+  </displayList>
+  <transition name="popupIn" autoPlay="true">
+    <item time="0" type="Pivot" value="0.5,0.5"/>
+    <item time="0" type="Scale" duration="6" tween="true" startValue="0.8,0.8" endValue="1,1" ease="Back.Out"/>
+    <item time="0" type="Alpha" duration="6" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

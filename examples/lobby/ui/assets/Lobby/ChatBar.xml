@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,70" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <image id="n0" name="bg" src="img00048" xy="0,0" size="1080,70">
+      <relation target="" sidePair="width-width"/>
+    </image>
+    <image id="n1" name="chatIcon" src="img00019" xy="34,14" size="68,42"/>
+    <text id="n2" name="text" xy="120,14" size="890,42" fontSize="29" color="#e6ecf5" align="left" vAlign="middle" autoSize="ellipsis" singleLine="true" text="">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <image id="n3" name="arrow" src="img00041" xy="1034,23" size="19,24">
+      <relation target="" sidePair="right-right"/>
+    </image>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+  <transition name="chatTicker" options="4">
+    <item time="0" type="XY" target="n2" duration="7" tween="true" startValue="120,44" endValue="120,14" ease="Quad.Out"/>
+    <item time="0" type="Alpha" target="n2" duration="7" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

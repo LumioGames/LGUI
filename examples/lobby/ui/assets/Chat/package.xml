@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="chat0001">
+  <resources>
+    <component id="chatsht1" name="ChatSheet.xml" path="/" exported="true"/>
+    <component id="chatmsg1" name="ChatMessage.xml" path="/" exported="true"/>
+    <image id="img00001" name="msgBubbleOther.png" path="/" exported="true" width="61" height="61" scale="9grid" scale9grid="30,30,1,1"/>
+    <image id="img00002" name="msgBubbleSelf.png" path="/" exported="true" width="61" height="61" scale="9grid" scale9grid="30,30,1,1"/>
+    <image id="img00000" name="bottomSheet.png" path="/" exported="true" width="121" height="61" scale="9grid" scale9grid="60,60,1,1"/>
+  </resources>
+</packageDescription>

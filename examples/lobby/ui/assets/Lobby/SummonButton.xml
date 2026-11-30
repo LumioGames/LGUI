@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="258,234" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <loader id="n0" name="icon" xy="0,0" size="258,234" align="left" vAlign="bottom" fill="scale"/>
+    <text id="n1" name="title" xy="2,171" size="160,44" fontSize="34" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <component id="n2" name="redDot" pkg="cmn00001" src="reddot01" xy="164,58" size="30,30" visible="false"/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+</component>

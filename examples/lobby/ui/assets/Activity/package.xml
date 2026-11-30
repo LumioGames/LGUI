@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="actvt001">
+  <resources>
+    <component id="actdlg01" name="ActivityDialog.xml" path="/" exported="true"/>
+  </resources>
+</packageDescription>

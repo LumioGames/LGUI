@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="mask" xy="-540,-600" size="2160,3600" type="rect" lineSize="0" fillColor="#b3000000"/>
+    <component id="n1" name="frame" pkg="cmn00001" src="popfrm01" xy="120,800" size="840,800"><Label title=""/></component>
+    <loader id="n2" name="icon" xy="400,900" size="280,280" align="center" vAlign="middle" fill="scale"/>
+    <text id="n3" name="desc" xy="200,1220" size="680,120" fontSize="32" color="#e6ecf5" align="center" vAlign="middle" autoSize="height" bold="true" text=""/>
+    <component id="n4" name="okButton" pkg="cmn00001" src="yellbt01" xy="340,1400" size="400,120"><Button title="确定"/></component>
+  </displayList>
+  <transition name="popupIn" autoPlay="true">
+    <item time="0" type="Pivot" value="0.5,0.5"/>
+    <item time="0" type="Scale" duration="6" tween="true" startValue="0.8,0.8" endValue="1,1" ease="Back.Out"/>
+    <item time="0" type="Alpha" duration="6" tween="true" startValue="0" endValue="1"/>
+  </transition>
+</component>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="44,11">
+  <controller name="lit" pages="0,off,1,on" selected="0"/>
+  <displayList>
+    <image id="n0" name="off0" src="img00038" xy="-4,-4" size="19,19"/>
+    <image id="n1" name="off1" src="img00038" xy="29,-4" size="19,19"/>
+    <image id="n2" name="on0" src="img00037" xy="0,0" size="11,11">
+      <gearDisplay controller="lit" pages="1"/>
+    </image>
+    <image id="n3" name="on1" src="img00037" xy="33,0" size="11,11">
+      <gearDisplay controller="lit" pages="1"/>
+    </image>
+  </displayList>
+</component>

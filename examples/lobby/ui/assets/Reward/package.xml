@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="rewrd001">
+  <resources>
+    <image id="img00000" name="titleReward.png" path="/" exported="true"/>
+    <image id="img00001" name="titleReward@en.png" path="/" exported="true"/>
+    <component id="rewrddg1" name="RewardDialog.xml" path="/" exported="true"/>
+    <component id="chestdg1" name="ChestDialog.xml" path="/" exported="true"/>
+  </resources>
+</packageDescription>

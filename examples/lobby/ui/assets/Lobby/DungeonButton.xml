@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="186,216" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <image id="n0" name="base" src="img00055" xy="0,76" size="186,128"/>
+    <image id="n1" name="swirl" src="art00000" xy="71,47" size="74,74" pivot="0.5,0.5"/>
+    <loader id="n2" name="icon" xy="36,0" size="144,168" pivot="0.5,0.5" align="center" vAlign="middle" fill="scale"/>
+    <text id="n3" name="title" xy="13,145" size="166,44" fontSize="36" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <component id="n4" name="redDot" pkg="cmn00001" src="reddot01" xy="148,42" size="36,36" visible="false"/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+  <transition name="portalSpin" autoPlay="true" autoPlayRepeat="-1">
+    <item time="0" type="Rotation" target="n1" duration="96" tween="true" startValue="0" endValue="360" ease="Linear"/>
+  </transition>
+</component>

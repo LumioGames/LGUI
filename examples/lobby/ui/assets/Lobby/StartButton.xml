@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="546,180" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <image id="n0" name="bg" src="img00043" xy="0,0" size="546,180">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <image id="n1" name="costPill" src="img00045" xy="180,25" size="174,47"/>
+    <loader id="n2" name="staminaIcon" xy="169,17" size="55,56" url="ui://cmn00001img00002" align="center" vAlign="middle" fill="scale"/>
+    <text id="n3" name="cost" xy="246,30" size="72,40" fontSize="31" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#3b1a0a" strokeSize="2" text=""/>
+    <text id="n4" name="title" xy="70,96" size="400,64" fontSize="50" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+</component>

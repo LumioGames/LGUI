@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="setng001">
+  <resources>
+    <component id="setdlg01" name="SettingsDialog.xml" path="/" exported="true"/>
+    <component id="sndtgl01" name="SoundToggle.xml" path="/"/>
+    <image id="img00000" name="iconMusic.png" path="/" exported="true" width="48" height="48"/>
+    <image id="img00001" name="iconSfx.png" path="/" exported="true" width="48" height="48"/>
+    <image id="img00002" name="iconLanguage.png" path="/" exported="true" width="48" height="48"/>
+  </resources>
+</packageDescription>

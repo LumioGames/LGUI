@@ -1,0 +1,17 @@
+{
+  "staminaCost": 5,
+  "durationMs": 3000,
+  "waveTickMs": 1000,
+  "minWave": 3,
+  "maxWave": 12,
+  "rewards": [
+    {
+      "item": "gold",
+      "count": 500
+    },
+    {
+      "item": "exp",
+      "count": 30
+    }
+  ]
+}

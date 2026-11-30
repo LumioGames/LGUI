@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="460,76">
+  <displayList>
+    <image id="n0" name="bg" src="img00031" xy="0,0" size="460,76">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <inputtext id="n1" name="text" xy="24,0" size="412,76" fontSize="30" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true" prompt="">
+      <relation target="" sidePair="width-width,height-height"/>
+    </inputtext>
+  </displayList>
+</component>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="battl001">
+  <resources>
+    <image id="img00000" name="titleVictory.png" path="/" exported="true"/>
+    <image id="img00001" name="titleVictory@en.png" path="/" exported="true"/>
+    <image id="img00002" name="titleDefeat.png" path="/" exported="true"/>
+    <image id="img00003" name="titleDefeat@en.png" path="/" exported="true"/>
+    <component id="battlpn1" name="BattlePanel.xml" path="/" exported="true"/>
+    <component id="resltdg1" name="ResultDialog.xml" path="/" exported="true"/>
+  </resources>
+</packageDescription>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="128,138" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <loader id="n0" name="icon" xy="10,4" size="113,113" align="center" vAlign="middle" fill="scale"/>
+    <loader id="n1" name="star0" xy="8,52" size="31,31" pivot="0.5,0.5" url="ui://cmn00001img00020" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <loader id="n2" name="star1" xy="88,14" size="26,26" pivot="0.5,0.5" url="ui://cmn00001img00020" align="center" vAlign="middle" fill="scale" touchable="false"/>
+    <text id="n3" name="title" xy="0,92" size="128,40" fontSize="30" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+    <component id="n4" name="redDot" pkg="cmn00001" src="reddot01" xy="92,0" size="38,38" visible="false"/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+  <transition name="sparkle" autoPlay="true" autoPlayRepeat="-1">
+    <item time="0" type="Scale" target="n1" duration="7" tween="true" startValue="0,0" endValue="1,1" ease="Quad.Out"/>
+    <item time="7" type="Scale" target="n1" duration="7" tween="true" startValue="1,1" endValue="0,0" ease="Quad.In"/>
+    <item time="0" type="Rotation" target="n1" duration="14" tween="true" startValue="0" endValue="45"/>
+    <item time="0" type="Scale" target="n2" value="0,0"/>
+    <item time="10" type="Scale" target="n2" duration="7" tween="true" startValue="0,0" endValue="1,1" ease="Quad.Out"/>
+    <item time="17" type="Scale" target="n2" duration="7" tween="true" startValue="1,1" endValue="0,0" ease="Quad.In"/>
+    <item time="10" type="Rotation" target="n2" duration="14" tween="true" startValue="0" endValue="45"/>
+    <item time="60" type="Scale" target="n1" value="0,0"/>
+  </transition>
+</component>

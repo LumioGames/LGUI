@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="120,120" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <controller name="quality" pages="0,common,1,rare,2,epic,3,legend" selected="0"/>
+  <displayList>
+    <image id="n0" name="frameCommon" src="img00034" xy="0,0" size="120,120">
+      <gearDisplay controller="quality" pages="0"/>
+    </image>
+    <image id="n1" name="frameRare" src="img00035" xy="0,0" size="120,120">
+      <gearDisplay controller="quality" pages="1"/>
+    </image>
+    <image id="n2" name="frameEpic" src="img00036" xy="0,0" size="120,120">
+      <gearDisplay controller="quality" pages="2"/>
+    </image>
+    <image id="n3" name="frameLegend" src="img00037" xy="0,0" size="120,120">
+      <gearDisplay controller="quality" pages="3"/>
+    </image>
+    <loader id="n4" name="icon" xy="12,10" size="96,96" align="center" vAlign="middle" fill="scale"/>
+    <text id="n5" name="count" xy="8,78" size="104,36" fontSize="26" color="#ffffff" align="right" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="1" text=""/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+</component>

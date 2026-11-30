@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1080,2400">
+  <displayList>
+    <graph id="n0" name="mask" xy="-540,-600" size="2160,3600" type="rect" lineSize="0" fillColor="#b3000000"/>
+    <component id="n1" name="frame" pkg="cmn00001" src="popfrm01" xy="60,480" size="960,1140"><Label title="战斗结算"/></component>
+    <loader id="n2" name="titleImage" xy="240,560" size="600,220" align="center" vAlign="middle" fill="scale"/>
+    <text id="n3" name="waveText" xy="240,820" size="600,80" fontSize="43" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#341300" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text=""/>
+    <text id="n4" name="recordText" xy="340,894" size="400,44" fontSize="32" color="#ffe25a" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#3b0a00" strokeSize="2" text=""/>
+    <list id="n5" name="items" xy="140,940" size="800,280" layout="row" colGap="40" align="center" vAlign="middle" defaultItem="ui://cmn00001itemslt1" overflow="scroll" scrollBar="hidden"/>
+    <component id="n6" name="backButton" pkg="cmn00001" src="yellbt01" xy="340,1400" size="400,120">
+      <Button title="返回大厅"/>
+    </component>
+  </displayList>
+</component>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="300,94" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <image id="n0" name="bg" src="img00047" xy="0,0" size="300,94"/>
+    <image id="n1" name="iconFrame" src="img00042" xy="4,10" size="80,78"/>
+    <loader id="n2" name="icon" xy="8,13" size="72,72" align="center" vAlign="middle" fill="scale"/>
+    <text id="n3" name="count" xy="50,63" size="34,28" fontSize="24" color="#ffffff" align="right" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="1" text=""/>
+    <text id="n4" name="title" xy="94,30" size="200,40" fontSize="28" color="#ffffff" align="left" vAlign="middle" autoSize="ellipsis" singleLine="true" bold="true" strokeColor="#2a2a36" strokeSize="2" text=""/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+</component>

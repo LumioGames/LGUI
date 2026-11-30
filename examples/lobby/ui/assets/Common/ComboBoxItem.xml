@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="400,76" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <graph id="n0" name="hl" xy="8,4" size="384,68" type="rect" lineSize="0" fillColor="#33ffffff" corner="12">
+      <gearDisplay controller="button" pages="1,2,3"/>
+    </graph>
+    <text id="n1" name="title" xy="24,0" size="352,76" fontSize="30" color="#ffffff" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#020000" strokeSize="2" text=""/>
+  </displayList>
+  <Button downEffect="scale" downEffectValue="0.95"/>
+</component>

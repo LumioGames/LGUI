@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="chapt001">
+  <resources>
+    <component id="chapdlg1" name="ChapterDialog.xml" path="/" exported="true"/>
+    <component id="chcard01" name="ChapterCard.xml" path="/" exported="true"/>
+    <component id="curtag01" name="CurrentTag.xml" path="/"/>
+    <image id="img00000" name="currentTag.png" path="/" exported="true" width="96" height="40"/>
+    <image id="img00001" name="chapterCard.png" path="/" exported="true" width="81" height="81" scale="9grid" scale9grid="40,40,1,1"/>
+    <image id="img00002" name="chapterCardCurrent.png" path="/" exported="true" width="81" height="81" scale="9grid" scale9grid="40,40,1,1"/>
+  </resources>
+</packageDescription>

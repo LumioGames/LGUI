@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="523,110" extention="Label">
+  <displayList>
+    <loader id="n0" name="ribbon" xy="0,0" size="523,110" url="ui://cmn00001img00027" fill="scaleFree">
+      <relation target="" sidePair="width-width,height-height"/>
+    </loader>
+    <text id="n1" name="title" xy="36,13" size="450,56" fontSize="43" color="#ffffff" align="center" vAlign="middle" autoSize="shrink" singleLine="true" bold="true" strokeColor="#6b2a0a" strokeSize="2" shadowColor="#66000000" shadowOffset="0,1" text="">
+      <relation target="" sidePair="width-width"/>
+    </text>
+  </displayList>
+  <Label/>
+</component>
