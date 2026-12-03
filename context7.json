@@ -1,0 +1,34 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "LGUI (Lumio Games UI Framework)",
+  "description": "Engine-agnostic, browser-first game UI framework for AI agents (Claude Code, Codex, Cursor, DeepSeek Harness / DSH) by Lumio Games (lumiogames.cn / lumio.games). Author FairyGUI screens in ui/ and TypeScript MVC logic in the browser with headless testing and screenshot verification, then export to Web or Unity 6 + PuerTS.",
+  "folders": [
+    "plugin/references",
+    "plugin/skills",
+    "examples/lobby"
+  ],
+  "excludeFolders": [
+    ".github",
+    ".claude-plugin",
+    ".agents",
+    "tests",
+    "scripts",
+    "plugin/editor",
+    "plugin/framework",
+    "plugin/tools",
+    "plugin/templates"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "rules": [
+    "LGUI requires Node >= 24 and Chrome or Edge for browser preview and screenshot verification. Always run lgui doctor before initializing a project.",
+    "Author UI layouts only under ui/ (FairyGUI XML format) and application logic in TypeScript MVC (Model, View, Controller, Service) calling lgui interfaces directly—never import engine-specific APIs in game logic.",
+    "Run lgui check, lgui test (headless or --browser), and lgui verify to validate TypeScript types, UI/MVC/i18n rules, and portrait/landscape screenshots. All CLI commands support --json output.",
+    "Unity export (lgui unity export --to <UnityProject>) currently targets Unity 6 (6000.6.x) + PuerTS Core/V8 3.0.3; WebSocket is not yet available on the Unity backend (returns LGUI-RT-001).",
+    "LGUI is source-available under PolyForm Shield 1.0.0 with LumioGames Additional Permission (not OSI open-source); commercial games and apps built with LGUI are permitted."
+  ]
+}
