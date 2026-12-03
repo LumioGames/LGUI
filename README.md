@@ -11,6 +11,7 @@
 [![node](https://img.shields.io/badge/node-%E2%89%A524-5DE2C6?style=flat-square&labelColor=171C34)](package.json)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-9AA6FF?style=flat-square&labelColor=171C34)](https://docs.anthropic.com/en/docs/claude-code)
 [![Codex](https://img.shields.io/badge/Codex-plugin-9AA6FF?style=flat-square&labelColor=171C34)](https://github.com/openai/codex)
+[![OpenCode](https://img.shields.io/badge/OpenCode-skills%20%2B%20CLI-9AA6FF?style=flat-square&labelColor=171C34)](#opencode-配置与使用)
 [![Agent Plugins](https://img.shields.io/badge/Agent%20Plugins-1.0.0-FFB86B?style=flat-square&labelColor=171C34)](https://agent-plugins.org/)
 [![license](https://img.shields.io/badge/license-PolyForm%20Shield%20%2B%20%E9%99%84%E5%8A%A0%E8%AE%B8%E5%8F%AF-AEB5D6?style=flat-square&labelColor=171C34)](#许可)
 
@@ -50,7 +51,7 @@ LGUI 是 [Lumio Games（lumiogames.cn）](https://lumiogames.cn/) 出品的游�
 
 ## 安装
 
-最省事的办法：把这个仓库的地址发给你的 Agent（Claude Code、Codex 都行），说一句「照 README 把 LGUI 装好」。
+最省事的办法：把这个仓库的地址发给你的 Agent（Claude Code、Codex、OpenCode 都行），说一句「照 README 把 LGUI 装好」。
 
 下面这段是写给 Agent 看的。
 
@@ -59,12 +60,13 @@ LGUI 是 [Lumio Games（lumiogames.cn）](https://lumiogames.cn/) 出品的游�
 > 按顺序做。任何一步失败都停下，把错误原文告诉用户，不要跳过。
 >
 > 1. 运行 `node -v`，要求 24 或更高。没有就请用户自己装，不要替用户装。
-> 2. 按你所在的客户端安装插件：
+> 2. 按你所在的客户端安装插件或注册技能：
 >    - Claude Code：`claude plugin marketplace add LumioGames/LGUI`，然后 `claude plugin install lgui@lumio-lgui`
 >    - Codex：`codex plugin marketplace add LumioGames/LGUI`，然后 `codex plugin add lgui@lumio-lgui`
+>    - OpenCode：`git clone --depth 1 https://github.com/LumioGames/LGUI ~/.local/share/lgui`，再把 `~/.local/share/lgui/plugin/skills` 加进 `~/.config/opencode/opencode.json`（或工程根目录 `opencode.json`）的 `skills` 数组，完整步骤见下方 [OpenCode 配置与使用](#opencode-配置与使用)。
 >    - 其他客户端：`git clone --depth 1 https://github.com/LumioGames/LGUI`，把里面的 `plugin/` 当插件目录，技能在 `plugin/skills/`。
 > 3. 命令行不依赖技能，装完就能用。在当前会话里接着做：
->    1. 找到插件目录：Claude Code 在 `~/.claude/plugins/cache/lumio-lgui/lgui/<版本>/`，Codex 在 `~/.codex/plugins/cache/lumio-lgui/lgui/<版本>/`，其他客户端就是克隆下来的 `plugin/`。下面的 `lgui` 都指 `node <插件目录>/tools/lgui.mjs`。
+>    1. 找到插件目录：Claude Code 在 `~/.claude/plugins/cache/lumio-lgui/lgui/<版本>/`，Codex 在 `~/.codex/plugins/cache/lumio-lgui/lgui/<版本>/`，OpenCode / 其他客户端就是克隆下来的 `plugin/`（例如 `~/.local/share/lgui/plugin/`）。下面的 `lgui` 都指 `node <插件目录>/tools/lgui.mjs`。
 >    2. 运行 `lgui doctor` 检查环境，包括电脑上有没有 Chrome 或 Edge。
 >    3. 问用户工程放在哪个文件夹，然后运行 `lgui init` 建工程。
 >    4. 运行 `lgui dev` 打开预览，把网址告诉用户。
@@ -72,6 +74,56 @@ LGUI 是 [Lumio Games（lumiogames.cn）](https://lumiogames.cn/) 出品的游�
 > 5. 之后做界面、写功能，都按 `plugin/references/` 里的 UI 开发规范和 MVC 开发规范来。
 
 装好以后，新开一个会话，试试「用 LGUI 做一个商店界面，横竖屏都要」。
+
+### OpenCode 配置与使用
+
+LGUI 原生适配 [OpenCode](https://opencode.ai/)（V1 与 V2 均可用）：它通过标准 Agent Skills（`plugin/skills/*/SKILL.md`）、`lgui init` 自动生成的项目根 `AGENTS.md` 以及全命令 `--json` 输出接入 OpenCode，无需安装额外的 OpenCode JS 插件。
+
+**1. 克隆仓库（要求 Node ≥ 24 及 Chrome / Edge）**
+
+```bash
+git clone --depth 1 https://github.com/LumioGames/LGUI ~/.local/share/lgui
+```
+
+**2. 在 `opencode.json` 中注册 LGUI 技能**
+
+在全局配置 `~/.config/opencode/opencode.json`（或单个游戏工程的 `opencode.json`）中加入 `plugin/skills` 目录，OpenCode 会自动发现全部 6 个技能（`lgui-setup`、`lgui-ux`、`lgui-ui`、`lgui-code`、`lgui-verify`、`lgui-unity`）：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": [
+    "~/.local/share/lgui/plugin/skills"
+  ]
+}
+```
+
+> **提示：**
+> - 如果你使用的是较早的 OpenCode V1 配置格式，请写成 `"skills": { "paths": ["~/.local/share/lgui/plugin/skills"] }`。
+> - 不要只把 `plugin/skills/lgui-*` **复制**到 `.opencode/skills/` 或 `~/.config/opencode/skills/`：每个 `SKILL.md` 都会按相对路径引用 `../../references/` 里的规范文档以及 `../../tools/lgui.mjs` 命令行入口。直接通过 `opencode.json` 指向 `plugin/skills`（或对完整克隆后的目录做符号链接）才能保持路径完整。
+
+**3. 检查环境并初始化工程**
+
+```bash
+LGUI_CLI="$HOME/.local/share/lgui/plugin/tools/lgui.mjs"
+node "$LGUI_CLI" doctor --json
+node "$LGUI_CLI" init ./my-game-ui
+```
+
+`lgui init` 会在工程根目录生成 `AGENTS.md`，其中已写明目录分工、常用 `lgui` 命令和规范入口；OpenCode 打开工程时会自动读取这份 `AGENTS.md`。
+
+**4. 在 OpenCode 中跑完整开发与验收闭环**
+
+重启 OpenCode 会话后，你可以直接用自然语言调用技能（例如「用 LGUI 做一个背包界面，横竖屏都要」），OpenCode 会结合 `--json` 机器可读输出自主完成检查、测试与截图验收：
+
+```bash
+node "$LGUI_CLI" dev --no-open                        # 启动本地网页预览（热更新）
+node "$LGUI_CLI" check --json                         # TypeScript + UI / MVC / i18n 规范检查
+node "$LGUI_CLI" test --json                          # Node headless 流程测试（加 --browser 跑真浏览器）
+node "$LGUI_CLI" verify --json                        # 手机/平板/桌面横竖屏截图 + .json 状态快照
+node "$LGUI_CLI" build --json                         # 打正式静态网页包
+node "$LGUI_CLI" unity export --to <Unity工程> --json # 将同一份 ui/、src/、i18n/ 导出到 Unity
+```
 
 ## 功能
 
