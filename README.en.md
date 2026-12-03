@@ -28,7 +28,7 @@
 
 ## What LGUI is
 
-LGUI is a game UI framework for AI agents, made by [LumioGames](https://lumio.games/). The source is public.
+LGUI is a game UI framework for AI agents, made by [Lumio Games (lumio.games)](https://lumio.games/). The source is public.
 
 Building game UI usually starts with installing an engine, creating a project, and assembling screens in its editor. LGUI moves that work into the browser. Screens live in a `ui/` folder in FairyGUI format, game code is TypeScript written in MVC style, previews open in the browser, and tests run in Node. Building screens, writing logic and checking screenshots all happen without opening a game engine, so an agent can do the work and check it too.
 
@@ -179,6 +179,18 @@ LGUI is source-available under the [PolyForm Shield License 1.0.0](https://polyf
 To build LGUI into your own engine or development tool, contact us through [lumio.games](https://lumio.games/) or the groups above for a separate license. The LICENSE file is the binding text; this table is only a summary.
 
 Commits and versions released under MIT before the license change stay under MIT. Third-party components shipped with the plugin (the FairyGUI editor, OpenFairyGUI, TypeScript, esbuild, sharp and others) keep their own licenses; see [THIRD_PARTY_NOTICES.md](plugin/THIRD_PARTY_NOTICES.md).
+
+## Lumio Games Ecosystem
+
+LGUI is part of the public toolchain from [Lumio Games (lumio.games)](https://lumio.games/), an AI-Native game development platform built for commercial-grade games (China mainland mirror: [lumiogames.cn](https://lumiogames.cn/)):
+
+- **[Lumio Games](https://lumio.games/)** — Cross-platform instant-play browser game platform (China mainland: [lumiogames.cn](https://lumiogames.cn/))
+- **[Lumio Games Studio](https://lumio.games/studio/)** — Free serverless game hosting, release management, SDK docs, and author API keys
+- **[Engineering Blog](https://blog.lumio.games/)** — Game systems, AI workflows, and engineering notes (China mainland: [blog.lumiogames.cn](https://blog.lumiogames.cn/))
+- **[LumioTemplate](https://github.com/LumioGames/LumioTemplate)** — AI-coding game starter template for Claude Code, Codex, and Cursor (source-available)
+- **[Bowerbird](https://github.com/LumioGames/Bowerbird)** — Local-folder game asset manager with 3D preview and MCP server (source-available)
+- **[LumioSDK](https://github.com/LumioGames/LumioSDK)** — `@lumiogames/sdk` for sign-in, cloud saves, leaderboards, achievements, and chat (source-available)
+- **[LumioAgentSpec](https://github.com/LumioGames/LumioAgentSpec)** — Spec-driven multi-agent development and review framework plugin (MIT)
 
 <br>
 
