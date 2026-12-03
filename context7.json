@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "LGUI (Lumio Games UI Framework)",
-  "description": "Engine-agnostic, browser-first game UI framework for AI agents (Claude Code, Codex, Cursor, DeepSeek Harness / DSH) by Lumio Games (lumiogames.cn / lumio.games). Author FairyGUI screens in ui/ and TypeScript MVC logic in the browser with headless testing and screenshot verification, then export to Web or Unity 6 + PuerTS.",
+  "description": "Engine-agnostic, browser-first game UI framework for AI agents (Claude Code, Codex, Cursor, OpenCode, DeepSeek Harness / DSH) by Lumio Games (lumiogames.cn / lumio.games). Author FairyGUI screens in ui/ and TypeScript MVC logic in the browser with headless testing and screenshot verification, then export to Web or Unity 6 + PuerTS.",
   "folders": [
     "plugin/references",
     "plugin/skills",
@@ -26,6 +26,7 @@
   ],
   "rules": [
     "LGUI requires Node >= 24 and Chrome or Edge for browser preview and screenshot verification. Always run lgui doctor before initializing a project.",
+    "In OpenCode (V1/V2), register <LGUI>/plugin/skills via the skills array in opencode.json (or skills.paths on V1) so all 6 skills resolve ../../references/ and ../../tools/lgui.mjs intact; lgui init also generates a project-root AGENTS.md loaded automatically by OpenCode.",
     "Author UI layouts only under ui/ (FairyGUI XML format) and application logic in TypeScript MVC (Model, View, Controller, Service) calling lgui interfaces directly—never import engine-specific APIs in game logic.",
     "Run lgui check, lgui test (headless or --browser), and lgui verify to validate TypeScript types, UI/MVC/i18n rules, and portrait/landscape screenshots. All CLI commands support --json output.",
     "Unity export (lgui unity export --to <UnityProject>) currently targets Unity 6 (6000.6.x) + PuerTS Core/V8 3.0.3; WebSocket is not yet available on the Unity backend (returns LGUI-RT-001).",
