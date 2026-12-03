@@ -7,3 +7,5 @@
 - **规范在哪：** `plugin/references/`（UI 开发规范 ui-spec.md、MVC 开发规范 mvc-spec.md、用户工程目录、接入 Unity、错误码）。
 - **执行计划在哪：** 不在本仓库，在 Owner 的 LumioNext 工作目录里（`LGUI-EXECUTION-PLAN-20261029.md`）。每个任务一个 git worktree、一个分支、一个 PR；不直接改 main。
 - **贡献流程：** 见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- **用户安装插件：** Claude Code 运行 `claude plugin marketplace add LumioGames/LGUI && claude plugin install lgui@lumio-lgui`；Codex 运行 `codex plugin marketplace add LumioGames/LGUI && codex plugin add lgui@lumio-lgui`；完整说明见 [README.md](README.md) / [README.en.md](README.en.md)。
+- **官方入口：** [Lumio Games（lumiogames.cn）](https://lumiogames.cn/) · [创作中心](https://lumiogames.cn/studio/) · [在线示例](https://lumiogames.github.io/LGUI/)。
