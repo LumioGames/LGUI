@@ -194,3 +194,46 @@ test('换版重新绑定：同一个实例、同一张绑定表绑到新组件�
   view.__dispose();
   assert.equal(listenerCount(bag), 0);
 });
+
+test('#14：lockWhilePending 动作第一步同步关掉自己所在的界面时，不再去锁已销毁的按钮', async () => {
+  const {fw, panel, backend, sim} = await setup();
+  const {View} = fw;
+  const button = panel.child('sellButton');
+  let disposed = false;
+  let setEnabledAfterDispose = 0;
+  let proto = button;
+  let desc;
+  while (proto && !desc) { desc = Object.getOwnPropertyDescriptor(proto, 'enabled'); proto = Object.getPrototypeOf(proto); }
+  Object.defineProperty(button, 'enabled', {
+    configurable: true,
+    get() { return desc.get.call(this); },
+    set(v) {
+      if (disposed) { setEnabledAfterDispose++; throw new TypeError("Cannot set properties of null (setting 'grayed')"); }
+      desc.set.call(this, v);
+    }
+  });
+  let finish;
+  const pendingPromise = new Promise(r => { finish = r; });
+  let view;
+  class CloseSelfView extends View {
+    static component = 'Bag/BagPanel';
+    static layer = 'page';
+    bind = {
+      sellButton: {
+        lockWhilePending: true,
+        click: async () => {
+          // 同步关掉自己所在的界面（与 BootController.retry 先关 BootFailView 再 await 相同）
+          view.__dispose();
+          disposed = true;
+          await pendingPromise;
+        }
+      }
+    };
+  }
+  view = new CloseSelfView();
+  view.__mount(panel);
+  await assert.doesNotReject(() => sim.click(backend, button));
+  finish();
+  await pendingPromise;
+  assert.equal(setEnabledAfterDispose, 0, '界面已关闭后不能再调用已销毁按钮的 enabled setter');
+});

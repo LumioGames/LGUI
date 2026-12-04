@@ -71,9 +71,20 @@ function notifyButtons(o: HeadlessObject): void {
   }
 }
 
+/** 模拟输入框焦点切换：点到输入框发 focus，点到别的控件让此前聚焦的输入框发 blur（和浏览器 / Unity 一致）。 */
+function updateFocus(backend: HeadlessBackend, o: HeadlessObject): void {
+  const prev = backend.state.focused;
+  const next = o instanceof HeadlessInput ? o : null;
+  if (prev === next) return;
+  backend.state.focused = next;
+  if (prev && !prev.disposed) prev.blurs.emit();
+  if (next && !next.disposed) next.focuses.emit();
+}
+
 /** 点击（按下到抬起，中间等 holdMs 毫秒；默认 50 毫秒）。 */
 export async function click(backend: HeadlessBackend, object: UIObject, holdMs = 50, pointerType: PointerInput['pointerType'] = 'mouse'): Promise<void> {
   const {o, x, y} = target(object);
+  updateFocus(backend, o);
   send(backend, o, 'down', 1, x, y, pointerType);
   await advance(backend, holdMs);
   send(backend, o, 'up', 1, x, y, pointerType);

@@ -47,8 +47,8 @@ function viewFiles(root) {
   return walk(dir);
 }
 
-/** 写网页端的启动入口 <dir>/boot.ts（dir 是命令自己的生成目录，比如 .lgui/build/dev/）。texts：不写就读 i18n/ 下的文本表（lgui verify 的伪翻译会传进来）。noHost：lgui verify --no-host 跳过 host/main.ts。dev：正式构建（dev: false）不全量引入 View 模块和调试全局对象，便于 tree-shaking。 */
-export function writeWebBootstrap(root, project, {texts, dir, noHost = false, dev = true}) {
+/** 写网页端的启动入口 <dir>/boot.ts（dir 是命令自己的生成目录，比如 .lgui/build/dev/）。texts：不写就读 i18n/ 下的文本表（lgui verify 的伪翻译会传进来）。deps：不写就读 .lgui/build/deps.json。noHost：lgui verify --no-host 跳过 host/main.ts。noStart：lgui verify --no-start 不调用 app.start()（样板页截图用）。dev：正式构建（dev: false）不全量引入 View 模块和调试全局对象，便于 tree-shaking。 */
+export function writeWebBootstrap(root, project, {texts, deps, dir, noHost = false, noStart = false, dev = true}) {
   const fw = rel => JSON.stringify(path.join(root, '.lgui', 'framework', rel).split(path.sep).join('/'));
   const file = path.join(dir, 'boot.ts');
   const withHost = !noHost && hasWebHost(root);
@@ -64,6 +64,7 @@ export function writeWebBootstrap(root, project, {texts, dir, noHost = false, de
   const devGlobal = dev
     ? `  // 开发模式下给调试面板和端到端测试用；正式构建（dev: false）不挂。\n  if (LGUI_DEV) (window as unknown as {__lgui: unknown}).__lgui = {snapshot: () => lgui.debug.snapshot(), lgui, views};\n`
     : '';
+  const bootStartOpt = noStart ? ', start: false' : '';
   const bootStep = withHost
     ? `  const platform = {
     ...(app.platform ?? {}),
@@ -74,8 +75,7 @@ export function writeWebBootstrap(root, project, {texts, dir, noHost = false, de
   const ui = await boot(backend, app, config, deps, {texts, platform, services: host?.services, start: false});
   const webStage = attachWebStage(backend, ui);
   const disposeHost = await host?.mount?.(webStage);
-  if (typeof disposeHost === 'function') window.addEventListener('pagehide', () => disposeHost(), {once: true});
-  await app.start();`
+  if (typeof disposeHost === 'function') window.addEventListener('pagehide', () => disposeHost(), {once: true});${noStart ? '' : '\n  await app.start();'}`
     : skippedHost
       ? `  const baseAudio = backend.platform.audio;
   const noHostAudio = {
@@ -84,8 +84,8 @@ export function writeWebBootstrap(root, project, {texts, dir, noHost = false, de
     setPaused: (paused: boolean) => baseAudio.setPaused(paused)
   };
   const platform = app.platform?.audio ? app.platform : {...(app.platform ?? {}), audio: noHostAudio};
-  await boot(backend, app, config, deps, {texts, platform});`
-      : `  await boot(backend, app, config, deps, {texts});`;
+  await boot(backend, app, config, deps, {texts, platform${bootStartOpt}});`
+      : `  await boot(backend, app, config, deps, {texts${bootStartOpt}});`;
   fs.writeFileSync(file, `// 由 lgui 生成，不要手改。
 import app from ${JSON.stringify(path.join(root, 'src', 'main.ts').split(path.sep).join('/'))};
 ${hostImports}import {createH5Backend} from ${fw('backends/h5/index.ts')};
@@ -93,7 +93,7 @@ import {boot} from ${fw('mvc/boot.ts')};
 ${devImports}declare const LGUI_DEV: boolean; // 打包时由 esbuild 的 define 换成 true / false（见 webBuildOptions）
 
 const config = ${JSON.stringify(runtimeConfig(project))};
-const deps = ${JSON.stringify(readDeps(root))};
+const deps = ${JSON.stringify(deps ?? readDeps(root))};
 const texts = ${JSON.stringify(texts ?? readTexts(root, project.languages))};
 
 (async () => {

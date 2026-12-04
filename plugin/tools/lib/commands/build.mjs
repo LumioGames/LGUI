@@ -6,10 +6,10 @@ import {fileURLToPath} from 'node:url';
 import {LgCliError} from '../errors.mjs';
 import {esbuild} from '../vendor.mjs';
 import {buildDir} from '../paths.mjs';
-import {generateProjectTypes, generateWeb, uiProjectPath} from '../generate/index.mjs';
+import {assertNoDevPackageDeps, filterDevTexts, generateProjectTypes, generateWeb, packageDeps, uiProjectPath, withoutPackages} from '../generate/index.mjs';
 import {generateTranslations} from '../generate/i18n.mjs';
 import {generateFonts} from '../generate/fonts.mjs';
-import {bundleErrors, webBuildOptions, writeWebBootstrap} from '../dev/bundle.mjs';
+import {bundleErrors, readTexts, webBuildOptions, writeWebBootstrap} from '../dev/bundle.mjs';
 import {copyFramework} from './init.mjs';
 
 const shellPath = fileURLToPath(new URL('../dev/shell.html', import.meta.url));
@@ -123,12 +123,17 @@ export async function build({args, flags, cwd, projectRoot, project}) {
   fs.mkdirSync(stage, {recursive: true});
 
   try {
-    const web = await generateWeb(uiProjectPath(projectRoot), path.join(stage, 'ui'));
+    const devPackages = project.devPackages ?? [];
+    const web = await generateWeb(uiProjectPath(projectRoot), path.join(stage, 'ui'), {exclude: devPackages});
     const {model} = await generateProjectTypes(projectRoot, {validated: true});
-    generateTranslations(projectRoot, model, project.languages, path.join(stage, 'i18n'), project.defaultLanguage, {format: 'json'});
-    const fontNamesList = await generateFonts(projectRoot, project, model, path.join(stage, 'ui', 'fonts'), 'woff2');
+    assertNoDevPackageDeps(projectRoot, model, devPackages);
+    const prodModel = withoutPackages(model, devPackages);
+    generateTranslations(projectRoot, prodModel, project.languages, path.join(stage, 'i18n'), project.defaultLanguage, {format: 'json'});
+    const fontNamesList = await generateFonts(projectRoot, project, prodModel, path.join(stage, 'ui', 'fonts'), 'woff2', {excludePackages: devPackages});
+    const prodTexts = filterDevTexts(readTexts(projectRoot, project.languages), devPackages);
+    const prodDeps = packageDeps(prodModel);
 
-    const entry = writeWebBootstrap(projectRoot, project, {dir: bootOut, dev: false});
+    const entry = writeWebBootstrap(projectRoot, project, {texts: prodTexts, deps: prodDeps, dir: bootOut, dev: false});
     const stageAppJs = path.join(stage, 'app.js');
     let bundleResult;
     try {

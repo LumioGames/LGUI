@@ -130,7 +130,7 @@ abstract class ViewBase<UI> {
 
   /** 延时执行一次。 */
   protected after(ms: number, handler: () => void): void { this.__timers.after(ms, handler); }
-  /** 重复执行。 */
+  /** 重复执行。每帧最多触发一次、跨过多个间隔不补发（防切后台回来连发风暴）；按真实时长累计请用 onUpdate(dt)、after 或 countdown。 */
   protected every(ms: number, handler: () => void): void { this.__timers.every(ms, handler); }
   /** 倒计时：每秒回调剩余毫秒数，到点调用 done。 */
   protected countdown(endsAt: number, tick: (leftMs: number) => void, done: () => void): void { this.__timers.countdown(endsAt, tick, done); }

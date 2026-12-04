@@ -88,7 +88,11 @@ export function readUiModel(fairyPath) {
       pkg.components.push({
         pkg, resource, id: resource.id, name: resource.name, fullName: `${pkg.name}/${resource.name}`,
         exported: resource.exported, file: resource.file, size: root.attrs.size ?? '0,0', extension, buttonMode, wholeNumbers,
-        controllers: root.children.filter(child => child.tag === 'controller').map(child => ({name: child.attrs.name, pages: parsePages(child.attrs.pages), selected: Number(child.attrs.selected ?? 0), line: lineIn(resource.file, `name="${child.attrs.name}"`)})),
+        controllers: root.children.filter(child => child.tag === 'controller').map(child => ({
+          name: child.attrs.name, pages: parsePages(child.attrs.pages), selected: Number(child.attrs.selected ?? 0),
+          actions: child.children.filter(node => node.tag === 'action').map(node => ({...node.attrs})),
+          line: lineIn(resource.file, `name="${child.attrs.name}"`)
+        })),
         transitions: root.children.filter(child => child.tag === 'transition').map(child => child.attrs.name),
         children: displayList.map(node => ({...node, name: node.attrs.name, id: node.attrs.id})),
         root
@@ -137,4 +141,13 @@ function kindOf(child) {
 export function findComponent(model, fullName) {
   const [pkgName, compName] = fullName.split('/');
   return model.packages.find(pkg => pkg.name === pkgName)?.components.find(component => component.name === compName) ?? null;
+}
+
+/** 过滤掉指定包名列表后的 UI 模型视图（用于正式构建与 Unity 导出剔除 devPackages）。 */
+export function withoutPackages(model, exclude = []) {
+  if (!exclude?.length) return model;
+  const drop = new Set(exclude);
+  const packages = model.packages.filter(pkg => !drop.has(pkg.name));
+  const byId = new Map(packages.map(pkg => [pkg.id, pkg]));
+  return {...model, packages, byId};
 }

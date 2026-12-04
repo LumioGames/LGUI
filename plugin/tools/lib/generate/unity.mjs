@@ -5,9 +5,13 @@ import {openFairyGUI} from '../vendor.mjs';
 import {readUiProject, quiet} from './read.mjs';
 import {prepareAtlas, atlasError} from './atlas.mjs';
 
-export async function generateUnity(fairyPath, out) {
+export async function generateUnity(fairyPath, out, {exclude = []} = {}) {
   const {functions} = openFairyGUI();
   const document = await readUiProject(fairyPath);
+  if (exclude?.length) {
+    const drop = new Set(exclude);
+    for (const pkg of [...document.getRoot().listPackages()]) if (drop.has(pkg.getName())) pkg.dispose();
+  }
   document.getRoot().setProjectType(0); // Unity
   const assets = path.join(path.dirname(fairyPath), 'assets');
   await prepareAtlas(document, assets); // 图集上限：没写 maxAtlasSize 的包用 LGUI 的默认值，图比上限大就报 LGUI-CLI-113

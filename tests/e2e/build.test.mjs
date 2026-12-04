@@ -259,3 +259,64 @@ test('lgui build：带图片与 mp3 的常规工程（背包示例）照常出�
     await browser.close();
   }
 });
+
+test('#22：devPackages 指定的开发包（如 Gallery）在 lgui build 中被彻底剔除，正式包依赖开发包时报 LGUI-UI-022', async () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'lgui-devpkg-'));
+  try {
+    assert.equal((await run(['init', 'game', '--code-only'], parent)).code, 0);
+    const root = path.join(parent, 'game');
+    const galleryDir = path.join(root, 'ui/assets/Gallery');
+    fs.mkdirSync(galleryDir, {recursive: true});
+    fs.writeFileSync(path.join(galleryDir, 'package.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="gall0001">
+  <resources>
+    <component id="samp0001" name="Sample.xml" path="/" exported="true"/>
+  </resources>
+  <publish name=""/>
+</packageDescription>
+`);
+    fs.writeFileSync(path.join(galleryDir, 'Sample.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<component size="400,200">
+  <displayList>
+    <text id="n0" name="sampleTitle" xy="0,0" size="400,60" fontSize="24" color="#ffffff" autoSize="shrink" singleLine="true" text="仅样板可见文字"/>
+  </displayList>
+</component>
+`);
+    // 给 i18n 加上 Gallery 的翻译条目
+    for (const lang of ['zh-CN', 'en']) {
+      const f = path.join(root, 'i18n', `${lang}.json`);
+      const t = JSON.parse(fs.readFileSync(f, 'utf8'));
+      t['Gallery/Sample/sampleTitle'] = lang === 'en' ? 'Sample Only Text' : '仅样板可见文字';
+      fs.writeFileSync(f, JSON.stringify(t, null, 2) + '\n');
+    }
+    const cfgPath = path.join(root, '.lgui/project.json');
+    const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    cfg.devPackages = ['Gallery'];
+    fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n');
+
+    // 1. 正式构建：Gallery 界面包、manifest、翻译、app.js 均不含 Gallery
+    const res = JSON.parse((await run(['build', '--no-minify', '--json'], root)).stdout);
+    assert.equal(res.ok, true, JSON.stringify(res.errors));
+    assert.equal(fs.existsSync(path.join(root, 'dist/ui/Gallery')), false, 'dist/ui/Gallery 不应生成');
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'dist/ui/manifest.json'), 'utf8'));
+    assert.equal('gall0001' in manifest.packages, false, 'manifest 不应包含 Gallery');
+    const appJs = fs.readFileSync(path.join(root, 'dist/app.js'), 'utf8');
+    assert.equal(appJs.includes('Gallery/Sample/sampleTitle'), false, 'app.js 不应包含 Gallery 样板文案');
+    assert.equal(appJs.includes('"Gallery"'), false, 'app.js 依赖表不应包含 Gallery');
+    const enI18n = fs.readFileSync(path.join(root, 'dist/i18n/en.json'), 'utf8');
+    assert.equal(enI18n.includes('Sample Only Text'), false, 'dist/i18n 不应包含 Gallery 翻译');
+
+    // 2. 正式包 Main 反向依赖开发包 Gallery 时，lgui check 与 lgui build 均报 LGUI-UI-022
+    for (const viewFile of ['MainView.xml', 'MainView@portrait.xml']) {
+      const p = path.join(root, 'ui/assets/Main', viewFile);
+      fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('</displayList>', '    <component id="n9" name="badRef" src="samp0001" pkg="gall0001" xy="0,0" size="100,50"/>\n  </displayList>'));
+    }
+    const chk = JSON.parse((await run(['check', '--json'], root)).stdout);
+    assert.ok(chk.errors.some(e => e.code === 'LGUI-UI-022'), `lgui check 应报 LGUI-UI-022：${JSON.stringify(chk.errors)}`);
+    const badBuild = JSON.parse((await run(['build', '--json'], root)).stdout);
+    assert.equal(badBuild.ok, false);
+    assert.ok(badBuild.errors.some(e => e.code === 'LGUI-UI-022'), `lgui build 应报 LGUI-UI-022：${JSON.stringify(badBuild.errors)}`);
+  } finally {
+    fs.rmSync(parent, {recursive: true, force: true});
+  }
+});

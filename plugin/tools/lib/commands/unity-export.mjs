@@ -7,7 +7,7 @@ import {LgCliError} from '../errors.mjs';
 import {frameworkDir} from '../paths.mjs';
 import {pluginVersion} from '../version.mjs';
 import {esbuild, typescript} from '../vendor.mjs';
-import {generateUnity, generateProjectTypes, uiProjectPath} from '../generate/index.mjs';
+import {assertNoDevPackageDeps, filterDevTexts, generateUnity, generateProjectTypes, packageDeps, uiProjectPath, withoutPackages} from '../generate/index.mjs';
 import {generateTranslations} from '../generate/i18n.mjs';
 import {fontNames, generateFonts} from '../generate/fonts.mjs';
 import {runtimeConfig, readTexts, bundleErrors, webBuildOptions, hasWebHost} from '../dev/bundle.mjs';
@@ -291,19 +291,23 @@ export async function unityExport({args, flags, cwd, projectRoot, project}) {
   assertOwnedPath(projectRoot, stage);
   fs.rmSync(stage, {recursive: true, force: true});
   fs.mkdirSync(stage, {recursive: true});
-  const texts = readTexts(projectRoot, project.languages);
+  const devPackages = project.devPackages ?? [];
+  const texts = filterDevTexts(readTexts(projectRoot, project.languages), devPackages);
   const stageUi = path.join(stage, 'UI');
   const stageGame = path.join(stage, 'Game');
-  await generateUnity(uiProjectPath(projectRoot), stageUi);
-  const {model, deps} = await generateProjectTypes(projectRoot, {validated: true});
-  generateTranslations(projectRoot, model, project.languages, path.join(stageUi, 'i18n'), project.defaultLanguage);
-  await generateFonts(projectRoot, project, model, path.join(stageUi, 'fonts'), 'sfnt'); // Unity 导入成动态字体，适配层按 UI/fonts/<名字> 注册
+  await generateUnity(uiProjectPath(projectRoot), stageUi, {exclude: devPackages});
+  const {model} = await generateProjectTypes(projectRoot, {validated: true});
+  assertNoDevPackageDeps(projectRoot, model, devPackages);
+  const prodModel = withoutPackages(model, devPackages);
+  const deps = packageDeps(prodModel);
+  generateTranslations(projectRoot, prodModel, project.languages, path.join(stageUi, 'i18n'), project.defaultLanguage);
+  await generateFonts(projectRoot, project, prodModel, path.join(stageUi, 'fonts'), 'sfnt', {excludePackages: devPackages}); // Unity 导入成动态字体，适配层按 UI/fonts/<名字> 注册
   fs.mkdirSync(stageGame, {recursive: true});
-  const entry = writeBootstrap(projectRoot, stage, project, deps, texts, collectButtonSounds(model));
+  const entry = writeBootstrap(projectRoot, stage, project, deps, texts, collectButtonSounds(prodModel));
   try {
     await esbuild().build({...webBuildOptions(projectRoot, entry, {dev: false, outfile: path.join(stageGame, 'game.js.txt')}), format: 'iife', platform: 'neutral', sourcemap: false});
   } catch (cause) { throw bundleErrors(cause, projectRoot); }
-  assertNoCodeIcons(projectRoot, project, model);
+  assertNoCodeIcons(projectRoot, project, prodModel);
   for (const directory of [stageUi, stageGame]) fs.writeFileSync(path.join(directory, 'README.txt'), generatedNotice);
 
   // 只替换两个明确归属 LGUI 的生成物目录；用户场景和其余 Assets 不覆盖。

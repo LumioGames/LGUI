@@ -489,7 +489,7 @@ export class UIManager {
       };
       const cancelled = (how: string): LgRuntimeError => {
         abandon();
-        return new LgRuntimeError('LGUI-RT-081', `${cls.name} 在${how}时被关闭了，这次打开已取消。`, '不需要处理；不想看到这个错误，就不要在打开完成之前关闭它。');
+        return new LgRuntimeError('LGUI-RT-081', `${cls.name} 在${how}时被关闭了，这次打开已取消。`, '这是正常的取消拒绝；如果用 void lgui.ui.open(...) 且可能在加载完成前关闭该界面，请捕获 LGUI-RT-081，或等打开完成后再关。');
       };
       try {
         if (!entry.cached) await this.acquire(entry.packages); // 缓存里的组件还占着包引用

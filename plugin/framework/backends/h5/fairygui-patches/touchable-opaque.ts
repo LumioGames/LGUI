@@ -17,20 +17,24 @@ function hasUntouchableAncestor(el: fgui.UIElement): boolean {
 
 function disableSubtree(el: fgui.UIElement): void {
   el.style.pointerEvents = 'none';
+  const input: unknown = Reflect.get(el, 'htmlInput');
+  if (input && typeof input === 'object' && 'disabled' in input) (input as HTMLInputElement).disabled = true;
   for (const child of field<readonly fgui.UIElement[]>(el, '_children')) {
     disableSubtree(child);
   }
 }
 
 function refreshSubtree(el: fgui.UIElement): void {
-  const before = el.style.pointerEvents;
   const update = Reflect.get(el, 'updateTouchableFlag') as () => void;
   update.call(el);
-  // 若子元素自身仍是 pointer-events: none（如嵌套的 opaque=false 容器恢复可点），上游因值未变不会继续向下递归，这里继续往下刷。
-  if (el.style.pointerEvents === before && !hasUntouchableAncestor(el)) {
-    for (const child of field<readonly fgui.UIElement[]>(el, '_children')) {
-      refreshSubtree(child);
-    }
+  if (!field<boolean>(el, '_touchable') || field<boolean>(el, '_touchDisabled') || hasUntouchableAncestor(el)) {
+    disableSubtree(el);
+    return;
+  }
+  // 无论中间层本身是否 opaque=false（pointerEvents 一直是 'none'）还是 opaque=true，都继续往下刷新后代，
+  // 避免 opaque=true 父层恢复 touchable 时在 opaque=false 子组件处中断导致内层按钮卡在 pointer-events: none（#13）。
+  for (const child of field<readonly fgui.UIElement[]>(el, '_children')) {
+    refreshSubtree(child);
   }
 }
 
@@ -41,7 +45,6 @@ export function installTouchableOpaque(): void {
 
   accessor<fgui.UIElement>(14, fgui.UIElement.prototype, 'UIElement', 'touchable', {
     set(self) {
-      if (field<boolean>(self, '_opaque')) return;
       if (!field<boolean>(self, '_touchable') || field<boolean>(self, '_touchDisabled') || hasUntouchableAncestor(self)) {
         disableSubtree(self);
         return;

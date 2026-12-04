@@ -101,11 +101,13 @@ function createSim(stage) {
       dispatchEvent(new Event('resize'));
       await settle();
     },
-    // 浏览器里没有假时钟，是真的等；跨天这类长时间用 lgui.time.setServerOffset，等太久直接报错，不会把测试挂住。
+    // 浏览器里没有假时钟，按墙上时间推进 requestAnimationFrame，至少等到走过 ms 毫秒（不再在后面额外多等两帧 settle，
+    // 避免 t.advance(16) 实际花约 50 毫秒）；跨天这类长时间用 lgui.time.setServerOffset，等太久直接报错。
     async advance(_b, ms) {
       if (ms > 10_000) throw runtimeError('LGUI-RT-263', `lgui test --browser 里 t.advance(${ms}) 要真的等 ${Math.round(ms / 1000)} 秒。`, '浏览器里一次最多等 10 秒；跨天、几小时这类长时间用 lgui.time.setServerOffset 推，动效、请求按真实时间等。');
-      await wait(ms);
-      await settle();
+      const start = performance.now();
+      do { await frame(); } while (performance.now() - start < ms);
+      await wait(0);
     }
   };
   return sim;

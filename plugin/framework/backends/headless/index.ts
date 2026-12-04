@@ -2,7 +2,7 @@
 import type {Backend, BackendConfig, Insets, KeyInput, LogLevel, Logger, Platform, PointerInput, UIComponent, WheelInput} from '../../core/index';
 import {LgRuntimeError, hasIcon, iconSize, invalidSynthUrlError, isIconUrl, isSynthUrl, isValidSynthUrl, missingIconError, notImplemented} from '../../core/index';
 import type {ComponentDescriptor, PackageDescriptor} from './descriptor';
-import {Handlers, HeadlessComponent, HeadlessLoader, HeadlessObject, HeadlessTransition, buildComponent, buildImage} from './objects';
+import {Handlers, HeadlessComponent, HeadlessInput, HeadlessLoader, HeadlessObject, HeadlessTransition, buildComponent, buildImage} from './objects';
 
 /** headless 记下的一条日志。 */
 export interface HeadlessLogRecord {
@@ -50,6 +50,8 @@ export interface HeadlessState {
   inputMode: 'ui' | 'game' | 'all';
   /** 已加载的包。 */
   loaded: Set<string>;
+  /** 当前获得焦点的输入框（simulate.click 维护，用来发 focus / blur）。 */
+  focused: HeadlessInput | null;
   /** 回调。 */
   handlers: {frame: Handlers<number>; visibility: Handlers<boolean>; pointer: Handlers<PointerInput>; key: Handlers<KeyInput>; wheel: Handlers<WheelInput>; resize: Handlers<{width: number; height: number}>};
 }
@@ -108,7 +110,7 @@ export function createHeadlessBackend(packages: readonly PackageDescriptor[], tr
     return found ?? null;
   };
   const state: HeadlessState = {
-    now: 0, screen: {width: 1920, height: 1080}, safeArea: {top: 0, right: 0, bottom: 0, left: 0}, languages: ['zh-CN'], storage: new Map(), sounds: [], music: null, audioPaused: false, logs: [], clipboard: '', fonts: [], inputMode: 'ui', loaded: new Set(),
+    now: 0, screen: {width: 1920, height: 1080}, safeArea: {top: 0, right: 0, bottom: 0, left: 0}, languages: ['zh-CN'], storage: new Map(), sounds: [], music: null, audioPaused: false, logs: [], clipboard: '', fonts: [], inputMode: 'ui', loaded: new Set(), focused: null,
     handlers: {frame: new Handlers(), visibility: new Handlers(), pointer: new Handlers(), key: new Handlers(), wheel: new Handlers(), resize: new Handlers()}
   };
   let prefix = '';

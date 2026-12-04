@@ -129,3 +129,21 @@ test('同一界面里一个每帧都出错的定时器，不会让其他定时�
   assert.equal(errors, 12, '每帧都报错');
   assert.equal(fired, 1);
 });
+
+test('#16：every 一帧最多触发一次、跨过多个间隔不补发；按时长累计应使用 onUpdate(dt)', async () => {
+  const {fw, backend} = await headless();
+  const {View} = fw;
+  let everyCount = 0;
+  let elapsedMs = 0;
+  class V extends View {
+    start() {
+      this.every(100, () => everyCount++);
+      this.onUpdate(dt => { elapsedMs += dt; });
+    }
+  }
+  new V().start();
+  // 模拟一帧卡顿 500ms（跨过 5 个 100ms 间隔）：every 只触发 1 次，onUpdate 收到完整 500ms
+  backend.state.handlers.frame.emit(500);
+  assert.equal(everyCount, 1, 'every 单帧跨多个间隔不补发');
+  assert.equal(elapsedMs, 500, 'onUpdate(dt) 收到真实帧间隔');
+});

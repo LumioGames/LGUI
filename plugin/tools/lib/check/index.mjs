@@ -50,7 +50,8 @@ export async function runCheck(root, project) {
       sounds: project.sounds,
       placeholder: project.placeholder,
       codeIcons: icons,
-      customAudio
+      customAudio,
+      devPackages: project.devPackages
     }));
     const tables = Object.fromEntries(project.languages.map(l => [l, readTable(root, l)]));
     out.push(...i18nRules({root, model, tables, defaultLanguage: project.defaultLanguage, usedKeys: usedTextKeys({ts, root, files})}));

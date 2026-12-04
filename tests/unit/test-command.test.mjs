@@ -223,3 +223,18 @@ test('find', async () => {
   const json = JSON.parse((await run(['test', '--json'], root)).stdout);
   assert.equal(json.ok, true, JSON.stringify(json.data.failed));
 });
+
+test('#21：同一个工程并发跑多次 lgui test 互不删除对方的打包目录，全部通过', async () => {
+  const root = await project();
+  const runs = await Promise.all([
+    run(['test', '--json'], root),
+    run(['test', '--json'], root),
+    run(['test', '--json'], root)
+  ]);
+  for (const r of runs) {
+    assert.equal(r.code, 0, `${r.stdout}\n${r.stderr}`);
+    const json = JSON.parse(r.stdout);
+    assert.equal(json.ok, true, JSON.stringify(json.errors));
+    assert.ok(json.data.passed >= 1);
+  }
+});

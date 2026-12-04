@@ -210,7 +210,7 @@ ui/
 | 属性 | 写法 | 说明 |
 |---|---|---|
 | `bold` | `bold="true"` | 粗体 |
-| `strokeColor` | `strokeColor="#3a1f00"` | 描边颜色；写了它才有描边 |
+| `strokeColor` | `strokeColor="#3a1f00"` | 描边颜色（`#AARRGGBB` 可以带透明度）；写了它才有描边 |
 | `strokeSize` | `strokeSize="2"` | 描边粗细（设计像素），不写是 1 |
 | `shadowColor` | `shadowColor="#80000000"` | 投影颜色（`#AARRGGBB` 可以带透明度）；写了它才有投影 |
 | `shadowOffset` | `shadowOffset="2,2"` | 投影偏移 `x,y`，不写是 `1,1` |
@@ -236,7 +236,13 @@ ui/
 </component>
 ```
 
-**按下效果**写在按钮组件根节点的 `<Button>` 上：`<Button downEffect="scale" downEffectValue="0.95"/>` 按下缩到 95%，由框架带缓动地补：按下 50 毫秒缩小（`Quad.Out`），松开 100 毫秒弹回（`Back.Out`），参数固定；只是视觉效果，按按钮中间缩放，不改位置和尺寸。按钮本身的缩放归它管，别的动效、代码补间要缩放就放在里面的子组件上（运行时报 `LGUI-RT-282`）；加载器加载出来的组件里的按钮保持 FairyGUI 原来的一下子缩小，`<Button downEffect="dark" downEffectValue="0.8"/>` 按下变暗到 80%；不写是没有效果。`downEffectValue` 不写是 0.8。
+**按下效果**写在按钮组件根节点的 `<Button>` 上：`<Button downEffect="scale" downEffectValue="0.95"/>` 按下缩到 95%，由框架带缓动地补：按下 50 毫秒缩小（`Quad.Out`），松开 100 毫秒弹回（`Back.Out`），参数固定；只是视觉效果，按按钮中间缩放，不改位置和尺寸，且可与按钮自身的缩放补间（`this.tween` 的 `scale` / `scaleX` / `scaleY`）乘算叠加；加载器加载出来的组件里的按钮保持 FairyGUI 原来的一下子缩小。`<Button downEffect="dark" downEffectValue="0.8"/>` 按下变暗到 80%（变暗占用颜色，不能同时做颜色补间）；不写是没有效果。`downEffectValue` 不写是 0.8。
+
+**按钮禁用外观、实例图标、提示字颜色与混合模式：**
+- 如果不想 `enabled = false` 时整个按钮变灰，在 `button` 控制器里增加名为 `disabled`（Check/Radio 按钮还可加 `selectedDisabled`）的页，用齿轮只切换底图或文字色：有 `disabled` 页时 FairyGUI（网页、Unity 与 headless）只切页，不再给整个按钮加灰阶滤镜。
+- 实例上的 `<Button icon="…"/>` 在初始化顺序里晚于控制器初始页执行，会覆盖 `icon` 上当前页的 `gearIcon`（FairyGUI 跨端规则）。按钮的图标由控制器 `gearIcon` 决定时，不要在实例上再写 `icon`；实例上没写 `icon` 会保留按钮组件自带的默认图标，显式写 `icon=""` 才会清空。
+- **输入框提示字颜色：** 在 `<inputtext prompt="…"/>` 中用 UBB 写色，如 `prompt="[color=#7a8b99]请输入昵称[/color]"`（支持 `#RRGGBB` / `#AARRGGBB`），网页端与 Unity 端一致。
+- **混合模式：** 显示元素可写 `blend="screen"`、`blend="add"` 或 `blend="multiply"`，网页端与 Unity 端一致。
 
 **标签组件**（`extention="Label"`，标题和图标控件名固定为 `title`、`icon`，实例上的 `<Label title>`、绑定表的 `text` 只写进 `title`；不能点选，要点的用按钮）：
 
@@ -479,7 +485,7 @@ ui/
 
 **操作提示栏：** 框架把 `Common/ActionHintBar` 放在最上面的 toast 层（不收输入），贴着屏幕底部，宽度铺满。它列出激活界面里带 `hint` 的按键动作，每一项用 `Common/ActionHint` 显示按键名（`key`，比如 Esc、Enter）和提示文字（`label`）；返回键默认显示文本键 `lgui.back`（「返回」）。触屏上没有按键，输入类型是触摸时提示栏隐藏。提示栏高 64 设计像素，全屏界面底部要给它留位置（第 7.3 节）。
 
-**红点：** 要显示红点的控件（按钮、子组件）里放一个名字固定为 `redDot` 的子控件，通常就是 `Common/RedDot` 的实例。绑定表写了 `redDot` 的控件里缺这个子控件时，`lgui check` 报 `LGUI-UI-012`。
+**红点：** 要显示红点的控件（按钮、子组件）里放一个名字固定为 `redDot` 的子控件，通常就是 `Common/RedDot` 的实例。绑定表写了 `redDot` 的控件里缺这个子控件时，`lgui check` 报 `LGUI-UI-012`。数量超过 99 时 `count` 子控件自动显示 `99+`；如果 `Common/RedDot` 里有可选的 `mode` 控制器（含 `dot` 和 `count` 两页），框架会按是否带数字自动在纯圆点（`dot`）与数字角标（`count`）外观之间切换。
 
 ```xml
 <!-- 在按钮组件 TabButton.xml 的 displayList 末尾 -->
@@ -547,6 +553,7 @@ ui/
 | `LGUI-UI-019` | 代码里用到的组件（View 的 `component`、列表子项）已导出 | `exported="true"` | 没写 `exported` |
 | `LGUI-UI-020`（警告） | 跨包引用写成编辑器能保存的样子：子组件跨包只写 `pkg` + `src`，不写 `fileName` | `pkg="cmn00001" src="button01"` | `fileName="Button.xml" pkg="cmn00001"` |
 | `LGUI-UI-021`（警告） | 内容一样的图片只登记一份：好几个包都用的图片放进 `Common`（或公共包），别的包跨包引用 | `Common/coin.png` 一份，`Bag`、`Shop` 都引用它 | `Bag/coin.png` 和 `Shop/coin.png` 是同一张图（美术字的字符图片不算） |
+| `LGUI-UI-022` | 正式包不能依赖 `.lgui/project.json` 的 `devPackages` 里的开发专用包（正式构建与 Unity 导出会剔除开发包） | 把复用的组件/图片放进 `Common` 等正式包 | 正式包 `Main` 引用了 `devPackages` 里的 `Gallery` |
 | `LGUI-UI-030` | 代码里 `lgui.t` 用到的键（包括 View 的 `keys` 表里的 `hint`）、`ui/` 里的固定文字，在每种语言的文本表里都有 | 各语言都有 `bag.sold` | `en.json` 里缺 `bag.sold` |
 | `LGUI-UI-031`（警告） | 文本表里没有用不到的键（用模板字符串拼的键 `` lgui.t(`item.${kind}.name`) ``、条件表达式两边的键都算用到了；用变量传进来的键查不出来，所以只是警告） | — | 删掉了按钮，`Bag/BagPanel/oldButton` 还在表里 |
 | `LGUI-UI-032` | 同一个键在各语言里的占位符一致 | `已售出 {count} 件` / `Sold {count}` | `Sold {num}` |

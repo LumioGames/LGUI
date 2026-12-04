@@ -4,11 +4,12 @@ import path from 'node:path';
 import {generateWeb} from './web.mjs';
 import {generateUnity} from './unity.mjs';
 import {readUiProject} from './read.mjs';
-import {readUiModel} from './model.mjs';
+import {readUiModel, withoutPackages} from './model.mjs';
 import {generateTypes} from './types.mjs';
 import {generateHeadless} from './headless.mjs';
+import {LgCliError, LgCliErrors} from '../errors.mjs';
 
-export {generateWeb, generateUnity, readUiModel, generateTypes, generateHeadless};
+export {generateWeb, generateUnity, readUiModel, withoutPackages, generateTypes, generateHeadless};
 
 // 工程里的固定位置：界面工程 ui/UI.fairy；几条命令共用的类型和 headless 描述。网页界面包由各命令写进自己的生成目录（paths.mjs 的 buildDir）。
 export const uiProjectPath = root => path.join(root, 'ui', 'UI.fairy');
@@ -21,8 +22,11 @@ export async function generateProjectTypes(root, {validated = false} = {}) {
   if (!validated) await readUiProject(uiProjectPath(root));
   const model = readUiModel(uiProjectPath(root));
   const deps = packageDeps(model);
-  fs.mkdirSync(path.join(root, '.lgui', 'build'), {recursive: true});
-  fs.writeFileSync(depsPath(root), JSON.stringify(deps, null, 2) + '\n');
+  const buildDirPath = path.join(root, '.lgui', 'build');
+  fs.mkdirSync(buildDirPath, {recursive: true});
+  const tmpDeps = path.join(buildDirPath, `.tmp-deps-${process.pid}-${Math.random().toString(36).slice(2, 8)}.json`);
+  fs.writeFileSync(tmpDeps, JSON.stringify(deps, null, 2) + '\n');
+  fs.renameSync(tmpDeps, depsPath(root));
   return {model, deps, types: generateTypes(model, typesDir(root)), headless: generateHeadless(model, headlessDir(root))};
 }
 
@@ -48,5 +52,42 @@ export function packageDeps(model) {
     deps[pkg.name] = [...set].sort();
   }
   return deps;
+}
+
+/** 查非开发包有没有引用 devPackages 里的包：[{ pkg, devPkg, file }]。 */
+export function findDevPackageDeps(model, devPackages = []) {
+  if (!devPackages?.length) return [];
+  const devSet = new Set(devPackages);
+  const deps = packageDeps(model);
+  const out = [];
+  for (const pkg of model.packages) {
+    if (devSet.has(pkg.name)) continue;
+    for (const dep of deps[pkg.name] ?? []) {
+      if (devSet.has(dep)) out.push({pkg: pkg.name, devPkg: dep, file: pkg.file});
+    }
+  }
+  return out;
+}
+
+/** 正式构建与 Unity 导出前校验：正式包不能依赖 devPackages，否则报 LGUI-UI-022。 */
+export function assertNoDevPackageDeps(root, model, devPackages = []) {
+  const bad = findDevPackageDeps(model, devPackages);
+  if (!bad.length) return;
+  throw new LgCliErrors(bad.map(({pkg, devPkg, file}) => new LgCliError(
+    'LGUI-UI-022',
+    `正式包 ${pkg} 依赖了开发专用包 ${devPkg}（.lgui/project.json 的 devPackages），正式构建和 Unity 导出会剔除 ${devPkg}。`,
+    {file: path.relative(root, file).split(path.sep).join('/'), fix: `把被复用的组件/图片移到正式包（如 Common），或者从 devPackages 里移出 ${devPkg}。`}
+  )));
+}
+
+/** 剔除文本表中属于 devPackages 的 UI 文本键（<包名>/…），避免样板文案打进正式包。 */
+export function filterDevTexts(texts, devPackages = []) {
+  if (!devPackages?.length) return texts;
+  const prefixes = devPackages.map(name => `${name}/`);
+  const out = {};
+  for (const [lang, table] of Object.entries(texts)) {
+    out[lang] = Object.fromEntries(Object.entries(table).filter(([key]) => !prefixes.some(p => key.startsWith(p))));
+  }
+  return out;
 }
 

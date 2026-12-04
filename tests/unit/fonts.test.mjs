@@ -216,3 +216,24 @@ test('字符表自己读：和 HarfBuzz 读出来的一样', async () => {
   assert.deepEqual([...readSfnt(bytes).unicodes].sort((a, b) => a - b), hb);
   assert.ok(readSfnt(bytes).tables.has('CFF '));
 });
+
+test('#23：fontSources 扫描外部配表/文本文件进字体子集并做 LGUI-CLI-141 缺字检查，路径不存在报 LGUI-CLI-145', async () => {
+  // 样本字体包含「开」「始」，但基础 fixture 的 ui/ 与 i18n/ 不含这两个字；且字体不含「龘」
+  const root = fixture({fonts: {Noto: sample}});
+  const cfgDir = path.join(root, 'Config');
+  fs.mkdirSync(cfgDir, {recursive: true});
+  fs.writeFileSync(path.join(cfgDir, 'fish.json'), JSON.stringify([{id: 'carp', name: '开始'}]));
+  const out = path.join(root, 'out-fonts');
+  await generateFonts(root, project({defaultFont: 'Noto', languages: ['zh-CN'], fontSources: ['Config']}), model(root), out, 'sfnt');
+  const subset = await unicodes(path.join(out, 'Noto.otf'));
+  assert.ok(subset.has('开') && subset.has('始'), 'Config/fish.json 里的字已收进字体子集');
+
+  // 配表里出现字体缺少的字：报 LGUI-CLI-141 并指明配表文件
+  fs.writeFileSync(path.join(cfgDir, 'rare.json'), JSON.stringify({boss: '龘'}));
+  const missingErrors = await errorsOf(checkFonts(root, project({defaultFont: 'Noto', languages: ['zh-CN'], fontSources: ['Config']}), model(root)));
+  assert.ok(missingErrors.some(e => e.code === 'LGUI-CLI-141' && /Config\/rare\.json/.test(e.message) && /龘/.test(e.message)), JSON.stringify(missingErrors.map(e => [e.code, e.message])));
+
+  // 不存在的 fontSources 路径报 LGUI-CLI-145
+  const badPathErrors = await errorsOf(checkFonts(root, project({defaultFont: 'Noto', languages: ['zh-CN'], fontSources: ['NoSuchDir']}), model(root)));
+  assert.ok(badPathErrors.some(e => e.code === 'LGUI-CLI-145'), JSON.stringify(badPathErrors.map(e => [e.code, e.message])));
+});

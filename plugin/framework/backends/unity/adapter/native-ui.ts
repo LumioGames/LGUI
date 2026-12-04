@@ -67,7 +67,12 @@ export interface NativeComponent extends NativeObject {
 /** FairyGUI 的 TextFormat：改了要整个写回 textFormat 才生效。 */
 export interface NativeTextFormat {size: number}
 export interface NativeText extends NativeObject {text: string; color: NativeColor; textFormat: NativeTextFormat}
-export interface NativeTextInput extends NativeText {promptText: string; readonly onChanged: NativeEventListener}
+export interface NativeTextInput extends NativeText {
+  promptText: string;
+  readonly onChanged: NativeEventListener;
+  readonly onFocusIn: NativeEventListener;
+  readonly onFocusOut: NativeEventListener;
+}
 /** sound 是 NAudioClip（地址由 LGUI.Platform.ButtonSoundUrl 反查）。 */
 /** mode 是 FairyGUI.ButtonMode：PuerTS 一般给数字（0 Common、1 Check、2 Radio），也可能是枚举名或带 ToString 的枚举对象。 */
 export interface NativeButton extends NativeComponent {title: string; icon: string; selected: boolean; readonly mode: unknown; sound: unknown | null; soundVolumeScale: number; titleColor: NativeColor; titleFontSize: number; GetTextField(): NativeText | null}

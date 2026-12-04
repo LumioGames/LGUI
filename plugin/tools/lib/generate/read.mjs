@@ -111,5 +111,48 @@ export async function readUiProject(fairyPath) {
       });
     }));
   }
-  return new coreNode.NodeIO().readProject(fairyPath);
+  const doc = await new coreNode.NodeIO().readProject(fairyPath);
+  patchReadDocument(doc, fairyPath);
+  return doc;
+}
+
+// 修补 OpenFairyGUI 0.7.0 读工程时的两处缺漏：
+// 1. #12：LOADER_NODE / LOADER3D_NODE 没包含 GROUP_REF_ATTRS，读 XML 时忽略了 <loader group="..."/>；对照原 XML 补回。
+// 2. #17：GComponent 的 instanceIcon / instanceSelectedIcon / instanceSound / instancePage 默认是 ""，
+//    写二进制包时走 buf.writeS("") 写成了空串而不是 null，导致 <Button title="确认"/> 没写 icon 时把按钮组件的默认图标清掉。
+//    对照原 XML：没写对应属性时让 getter 返回 null（显式写了 icon="" 的仍写空串以清空默认图标）。
+function patchReadDocument(doc, fairyPath) {
+  const model = readUiModel(fairyPath);
+  const attrMap = [
+    ['icon', 'getInstanceIcon'],
+    ['selectedIcon', 'getInstanceSelectedIcon'],
+    ['sound', 'getInstanceSound'],
+    ['page', 'getInstancePage']
+  ];
+  for (const pkg of doc.getRoot().listPackages()) {
+    const xmlPkg = model.byId.get(pkg.getId());
+    if (!xmlPkg) continue;
+    const compById = new Map(xmlPkg.components.map(c => [c.id, c]));
+    for (const comp of pkg.listComponents()) {
+      const xmlComp = compById.get(comp.getId());
+      if (!xmlComp) continue;
+      const childById = new Map(xmlComp.children.map(c => [c.id, c]));
+      for (const child of comp.listChildren()) {
+        const xmlChild = childById.get(child.getId());
+        if (!xmlChild) continue;
+        if (xmlChild.attrs.group && !child.getGroup?.() && typeof child.setGroup === 'function') {
+          child.setGroup(xmlChild.attrs.group);
+        }
+        const extType = child.getInstanceExtType?.();
+        if (!extType) continue;
+        const extNode = xmlChild.children.find(n => n.tag === extType);
+        if (!extNode) continue;
+        for (const [attr, getter] of attrMap) {
+          if (!(attr in extNode.attrs) && typeof child[getter] === 'function') {
+            child[getter] = () => null;
+          }
+        }
+      }
+    }
+  }
 }

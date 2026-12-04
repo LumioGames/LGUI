@@ -5,6 +5,7 @@ import {finding} from './program.mjs';
 import {members, comparePortrait, PORTRAIT} from '../generate/types.mjs';
 import {findComponent} from '../generate/model.mjs';
 import {COMMON_FIXED, resourceByUrl, duplicateImages} from '../generate/catalog.mjs';
+import {findDevPackageDeps} from '../generate/index.mjs';
 
 export {resourceByUrl};
 
@@ -119,11 +120,16 @@ export function soundProblem(model, url, {customAudio = false} = {}) {
   return null;
 }
 
-export function uiRules({root, model, languages, redDots = [], texts = [], items = [], iconBindings = [], fullScreens = [], sceneViews = [], hasHost = false, sounds = null, placeholder = null, codeIcons = null, customAudio = false}) {
+export function uiRules({root, model, languages, redDots = [], texts = [], items = [], iconBindings = [], fullScreens = [], sceneViews = [], hasHost = false, sounds = null, placeholder = null, codeIcons = null, customAudio = false, devPackages = []}) {
   const out = [];
   const rel = file => path.relative(root, file).split(path.sep).join('/');
   const add = (code, message, fix, file, line) => out.push(finding(code, message, fix, {file: file ? rel(file) : undefined, line, col: 1}));
   const soundFix = '音效用 mp3 放进包目录并登记进 package.xml（<sound id="…" name="click.mp3" path="/" exported="true"/>），地址写 ui://包名/音效名；或者用代码合成声音写 synth://<名字>（并在 lgui.app({ platform: { audio } }) 或 host/main.ts 的 defineWebHost({ audio }) 提供自定义声音出口）；不要声音就写 sound=""。';
+
+  // UI-022 正式包不能依赖 devPackages
+  for (const {pkg, devPkg, file} of findDevPackageDeps(model, devPackages)) {
+    add('LGUI-UI-022', `正式包 ${pkg} 依赖了开发专用包 ${devPkg}（.lgui/project.json 的 devPackages），正式构建和 Unity 导出会剔除 ${devPkg}。`, `把被复用的组件/图片移到正式包（如 Common），或者从 devPackages 里移出 ${devPkg}。`, file, 1);
+  }
 
   // UI-001 包 ID
   const pkgIds = new Map();

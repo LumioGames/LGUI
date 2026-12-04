@@ -56,6 +56,8 @@ MyGame/
 | `placeholder` | `ui://` 或 `icon://` 开头的图片地址 \| `null` | `"ui://Common/placeholder"` | 默认占位图；`null` 表示不显示占位图（`lgui init --code-only` 默认为 `null`） |
 | `sounds` | `{ click: 音效地址 \| null }` | `{ click: null }` | 按钮的默认点击音效（`ui://<包>/<声音名>` 或代码合成声音 `synth://<名字>`）：`ui/` 里按钮没写音效时用；`null` 表示不放 |
 | `defaultFont` | 字体名 \| `null` | `null` | 默认字体：写 `ui/fonts/` 里某个字体的名字（文件名去掉扩展名）；`null` 表示用系统默认字体。写了 `ui/fonts/` 里没有的名字（包括系统字体名）报 `LGUI-CLI-142` |
+| `fontSources` | 路径数组 | `[]` | 字体子集额外扫描的文件或目录路径数组（相对工程根目录，比如 `["../Config"]`）：里面的 JSON 字符串值或纯文本字符会一起收进项目字体子集，并同步接受 `LGUI-CLI-141` 缺字检查。路径不存在时报 `LGUI-CLI-145` |
+| `devPackages` | 包名数组 | `[]` | 只在开发时打进来的界面包名数组（比如 `["Gallery"]`）：`lgui dev` / `verify` / `test` / `editor` 照常包含，`lgui build` 与 `lgui unity export` 自动剔除这些包的界面包、散图、manifest、依赖表、翻译和样板文字。正式包依赖开发包时报 `LGUI-UI-022` |
 | `devPort` | 端口号 1–65535 | `4173` | `lgui dev` 的端口 |
 | `devWatch` | 路径数组 | `[]` | `lgui dev` 除了 `ui/`、`src/`、`host/`（存在时）、`i18n/` 以外还要监视的目录或文件，相对工程根目录（比如仓库根的 `["../Config"]`），改了就重新打包、刷新页面（不监视 `.lgui/build/`，写成工程根目录也不会自己触发自己）。路径不存在时报 `LGUI-CLI-116` |
 | `editorPort` | 端口号 1–65535 | `4174` | `lgui editor` 的端口。浏览器按地址（含端口）记住授权过的 `ui/` 文件夹，所以端口固定；改了端口要在编辑器里重新授权。被占用时报 `LGUI-CLI-110` |

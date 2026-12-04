@@ -202,7 +202,7 @@ export class BagView extends View<BagPanelUI> {
 | `value` | 滑动条 | 数字，滑动条自己的单位（在 `ui/` 里写的 min 和 max 之间） | `value: pick(settingsModel, s => s.volume)` |
 | `playing` | 序列帧动画 | 布尔：真就播，假就停 | `playing: pick(fxModel, s => s.spinning)` |
 | `page` | 控制器 | 页名 | `page: pick(bagModel, s => s.tab)` |
-| `redDot` | 有 `redDot` 子控件的控件 | 红点路径；`ItemView` 里可以写成函数，按这一项返回路径 | `redDot: 'bag.equip'`、`` redDot: it => `sign.day${it.day}` `` |
+| `redDot` | 有 `redDot` 子控件的控件 | 红点路径（超过 99 自动显示 `99+`；`redDot` 组件有可选的 `mode` 控制器且含 `dot`/`count` 页时自动切外观）；`ItemView` 里可以写成函数，按这一项返回路径 | `redDot: 'bag.equip'`、`` redDot: it => `sign.day${it.day}` `` |
 | `items` | 列表、树、下拉框 | 数组。树：每个节点的子节点放在 `children` 字段里；下拉框：每一项显示的文字。列表能滚动（`ui/` 里 `overflow="scroll"`）时自动用虚拟列表（只创建看得见的项），不滚动的列表每一项都创建 | `items: pick(bagModel, s => s.items)` |
 | `item` | 列表、树 | 子项（节点）的 `ItemView` 类 | `item: ItemSlotView` |
 | `key` | 列表、树 | 认出同一项的函数（参数要写上这一项的类型）；树必须写 | `key: (it: BagItem) => it.id` |
@@ -213,6 +213,7 @@ export class BagView extends View<BagPanelUI> {
 | `drag` / `swipe` / `pinch` / `wheel` / `hover` | 任意控件 | 收到手势参数，调用 Controller 方法；`wheel` 只认落在这个控件（或它里面的控件）上的滚动 | `swipe: e => mapController.pan(e.dx, e.dy)` |
 | `change` | 控制器、滑动条 | 用户切页时调用，参数是页名；用户拖动滑动条时调用，参数是新值 | `change: tab => bagController.switchTab(tab)` |
 | `input` | 输入框 | 用户改了文字时调用，参数是新文字（输入法还在选字时不调用，选完调用一次）；跑完后框里显示 `text` 绑定的值 | `input: text => searchController.setKeyword(text)` |
+| `focus` / `blur` | 输入框 | 获得焦点 / 失去焦点时调用（三端一致：网页、Unity、headless） | `focus: () => formController.onFocus()`、`blur: () => formController.onBlur()` |
 | `select` | 列表、树、下拉框 | 用户点选时调用。列表、树：参数是 key；下拉框：参数是序号 | `select: id => bagController.select(id)` |
 | `lockWhilePending` | 有 `click` 的控件 | `true`：动作返回的 Promise 结束前保持锁住；结束前界面关了就不再碰控件，动作照常跑完，失败照常报出来 | `lockWhilePending: true` |
 | `visibleOn` | 任意控件 | 只在这些输入类型下显示 | `visibleOn: ['keyboardMouse']` |
@@ -406,13 +407,13 @@ keys: Keys = {
 ```ts
 onOpen() {
   this.after(500, () => …);                       // 延时一次
-  this.every(1000, () => …);                      // 重复
+  this.every(1000, () => …);                      // 重复（每帧最多触发一次、不补发；按真实时长累计用 onUpdate(dt) 或 after）
   this.countdown(eventModel.get().endsAt, left => eventController.tick(left), () => eventController.end());
-  this.onUpdate(dt => …);                         // 每帧
+  this.onUpdate(dt => …);                         // 每帧（dt 是本帧真实毫秒数）
 }
 ```
 
-倒计时每次都按「结束时间 − 现在」算，切到后台再回来也不会走偏。
+倒计时每次都按「结束时间 − 现在」算，切到后台再回来也不会走偏。`every` 为防止切后台回来连发回调风暴，单帧跨过多个间隔时只触发一次、不补发——只适合「隔一阵做一次」（如轮询、对位），**不要拿 `every` 累计经过的时长**，按时长累计请用 `onUpdate(dt)`、`after` 或 `countdown`。
 
 回调出错时，错误照常报出来（网页上是页面里未捕获的错误，`lgui test` 里这个测试失败），但不影响别的定时器和以后的帧；`after` 和倒计时的结束回调出错也只执行这一次。
 
@@ -465,10 +466,10 @@ test('选中道具后出售，金币增加', async () => {
 | `type(路径, 文字)`、`setValue(路径, 值)`、`choose(路径, 序号)` | 模拟改值：在输入框里打字（先点一下、全选，再一个字一个字地输入，每个字调用一次 `input`，第二个字起接在框里现在的文字后面；遵守 `ui/` 里的 `maxLength`，满了以后再打的字进不去；空字符串清空）；把滑动条拖到某个值（夹在范围内、按 `ui/` 的设置取整，值变了才调用 `change`）；点开下拉框选第几项（从 0 开始） |
 | `text(路径)`、`visible(路径)`、`enabled(路径)`、`page(路径)`、`items(路径)`、`value(路径)`、`playing(路径)` | 读控件属性：文字（字符串；按钮、标签的文字显示在名为 `title` 的子控件里，没有这个子控件时报 `LGUI-RT-262`）；显示（布尔，「真的显示」：自己和各级父组件都显示，也没被齿轮或组藏起来）；可用（布尔）；控制器当前页（页名）；列表项数、树显示着的节点数（数字）；滑动条、进度条的值，下拉框的选中序号（数字）；序列帧动画是否在播放（布尔）。headless 里文字、可用状态由改属性的齿轮（`gearText`、`gearLook`）决定时报 `LGUI-RT-260` |
 | `setScreen(宽, 高)`、`setLanguage(语言)`、`setInputType('touch' \| 'keyboardMouse')` | 模拟旋转、换语言、换输入设备 |
-| `advance(毫秒)` | 让时钟往前走：headless 是假时钟，按每帧 16 毫秒走；`--browser` 是真的等（一次最多 10 秒） |
+| `advance(毫秒)` | 让时钟往前走：headless 是假时钟，按每帧固定 16 毫秒模拟推进；`--browser` 按真实墙上时间（`requestAnimationFrame`）推进（一次最多 10 秒），因此受真实帧率影响，定时/动效按墙上时间走 |
 | `sounds()` | 放过的音效，按顺序：`[{ url: 'ui://Common/click', volume: 1 }]`（音量是最终音量） |
 | `music()` | 正在放的背景音乐（`'ui://Common/bgm'`），没有是 `null` |
-| `look(路径)` | 控件现在的样子：`{ dx, dy, scaleX, scaleY, rotation, alpha, width, height, color?, fontSize?, fillAmount? }`，每一项和 `this.tween` 同一个意思（`dx`、`dy` 是相对 `ui/` 里位置的偏移，其余是绝对值；缩放含按钮的按下效果），控件没有的几项是 `undefined`。打字机露到哪用 `text` 读，进度条用 `value` 读。headless 里尺寸由布局决定、补间又没碰过时，读 `width` / `height` 报 `LGUI-RT-260`；透明度、旋转归 `gearLook` 管时也报 |
+| `look(路径)` | 控件现在样子的**快照**：`{ dx, dy, scaleX, scaleY, rotation, alpha, width, height, color?, fontSize?, fillAmount? }`，存下来后不会跟着后续补间变；每一项和 `this.tween` 同一个意思（`dx`、`dy` 是相对 `ui/` 里位置的偏移，其余是绝对值；缩放含按钮的按下效果），控件没有的几项是 `undefined`。打字机露到哪用 `text` 读，进度条用 `value` 读。headless 里尺寸由布局决定、补间又没碰过时，只有真的读到 `width` / `height` 才报 `LGUI-RT-260`；透明度、旋转归 `gearLook` 管时也一样 |
 | `snapshot()` | 返回 `lgui.debug.snapshot()`；`views[i].tweens` 是这个界面正在跑的补间数（含 `roll` 和按钮的按下效果） |
 | `end()` | 关闭所有界面、清掉界面缓存（`uiCache.keepClosedViews`），检查监听、定时器和补间都已清理（补间的帧回调也退订了） |
 
@@ -487,17 +488,17 @@ lgui test tests/layout.test.ts --browser    # 在真浏览器里跑（h5 后端�
 
 **headless 照浏览器的规则执行，不算渲染：**
 
-- **规则和浏览器一样，照样报错：** 控件树、属性、控制器、显示齿轮（`gearDisplay`、`gearDisplay2`）和组；动效按 `ui/` 里写的时长走；点不到的控件报 `LGUI-RT-032`；只有能滚动（`overflow="scroll"`）的列表能设成虚拟列表（`LGUI-RT-261`）；按钮、标签的文字写进 `title` 子控件；点 Check 按钮切换选中、点 Radio 按钮选中；打字遵守 `maxLength`。
+- **规则和浏览器一样，照样报错：** 控件树、属性、控制器（含 `change_page` 动作联动）、组件实例覆盖（`controller="..."` 初始页与 `<property .../>` 属性覆盖）、显示齿轮（`gearDisplay`、`gearDisplay2`）和组；动效按 `ui/` 里写的时长走（`playing` / `done`）；点不到的控件报 `LGUI-RT-032`；只有能滚动（`overflow="scroll"`）的列表能设成虚拟列表（`LGUI-RT-261`）；按钮、标签的文字写进 `title` 子控件（直接绑定 `title` 子控件时 `t.text` 也跟随）；按钮有 `disabled` 页时 `enabled = false` 切到 `disabled` 页；点 Check 按钮切换选中、点 Radio 按钮选中；打字遵守 `maxLength`。
 - **渲染 headless 不算，读到就报 `LGUI-RT-260`：** 关联（relation）、列表和组的排布、文字自动大小和排版度量（`autoSize` 是 both、height）、加载器的自动大小（`autoSize="true"`，尺寸跟着图片）、控件或组上的 `gearXY` / `gearSize`（组上的 `gearSize` 只有带排布的组才改组里控件的尺寸，和 FairyGUI 一样）决定的位置和尺寸。`lgui.ui.find` 读到它们（控件自己或路径上的上级受影响）时报错，写明是哪个控件、哪个原因；不受影响的照常返回（`ui/` 里写的值、框架摆的界面和 `safe`）。屏幕尺寸、安全区变了以后，受关联影响的控件位置会变，这些在 headless 里本来就报不支持。
 - **改属性的齿轮 headless 不模拟，读到就报 `LGUI-RT-260`：** `gearText`（文字）、`gearColor`（颜色）、`gearIcon`（图标、加载器的地址）、`gearLook`（可用、能不能点，还有透明度、旋转）、`gearFontSize`（字号）管着的属性跟着控制器的页变。读它（`t.text`、`t.enabled`，或者代码里直接读）、点它（有 `gearLook` 的控件和它的上级 headless 不知道能不能点）都报错，写明是哪个控件、哪个齿轮、哪个控制器。代码自己写过这个属性以后（比如绑定写了文字）headless 就知道它，直到这个控制器再换页。
-- **headless 不模拟、也不报错的（要看就用 `--browser` 或 `lgui verify`）：** 命中测试（被同级控件挡住的按钮 headless 照样点得到，`--browser` 报 `LGUI-RT-032`）；虚拟列表的回收（headless 里每一项都有对象；浏览器里看不见的项没有对象，`list[序号]` 拿不到，先滚过去）；按钮直接绑控制器、按钮选中时的 `selectedTitle`；悬停时按钮的 over 页。
+- **headless 不模拟、也不报错的（要看就用 `--browser` 或 `lgui verify`）：** `ui/` 动效只推进时间（`playing` 与 `done`），不插值修改视觉属性值（要采样 `ui/` 动效的旋转、缩放、位移值请用 `--browser`；代码 `this.tween` 在 headless 里会正常插值）；命中测试（被同级控件挡住的按钮 headless 照样点得到，`--browser` 报 `LGUI-RT-032`）；虚拟列表的回收（headless 里每一项都有对象；浏览器里看不见的项没有对象，`list[序号]` 拿不到，先滚过去）；按钮直接绑控制器、按钮选中时的 `selectedTitle`；悬停时按钮的 over 页。
 
-**什么时候用 `--browser`：** 要测位置、尺寸、安全区、文字排版、谁挡住了谁、改属性的齿轮换页以后的样子，或者确认 headless 绿了的测试在浏览器里也对。同一个测试文件、同一套 `t.*`，在 Chrome 或 Edge 里用 h5 后端跑，点击、拖拽、打字发的是真实的鼠标、触摸、键盘输入。和 headless 的差别：
+**什么时候用 `--browser`：** 要测位置、尺寸、安全区、文字排版、谁挡住了谁、改属性的齿轮换页以后的样子、`ui/` 动效的视觉数值，或者确认 headless 绿了的测试在浏览器里也对。同一个测试文件、同一套 `t.*`，在 Chrome 或 Edge 里用 h5 后端跑，点击、拖拽、打字发的是真实的鼠标、触摸、键盘输入。和 headless 的差别：
 
 - 每个测试开一个新页面：Model 等模块状态每个测试都是新的，`before`、`after` 每个测试各跑一次。
-- `t.advance` 是真的等，一次最多 10 秒；动效、请求按真实时间走。
+- `t.advance(ms)` 按真实墙上时间（`requestAnimationFrame`）推进，一次最多 10 秒；动效、游戏计时和请求都按真实时间走（不像 headless 每帧固定 16 毫秒模拟推进）。
 - 测试文件只能 import `node:test` 和 `node:assert/strict`（别的 Node 模块打包时报错）；子测试（`t.test`）、`mock`、`done` 回调、`async` 的 `describe` 报 `LGUI-RT-263`，这样的测试只在 headless 里跑。
-- 要装 Chrome 或 Edge（没有报 `LGUI-CLI-132`）；生成物在 `.lgui/build/test/browser/`。
+- 要装 Chrome 或 Edge（没有报 `LGUI-CLI-132`）；每次运行在 `.lgui/build/test/` 下使用独立临时目录并在结束时清理，同一工程可并发运行多次 `lgui test` / `--browser`。
 
 - **假时钟：** 点了按钮以后，打开新界面、请求返回都要等一帧，先 `await t.advance(16)` 再读；一串请求就多等几帧。动效按 `ui/` 里写的时长走：要等 `done`，就 `await t.advance(动效的毫秒数)`。**跨天、几小时这类长时间推进用 `lgui.time.setServerOffset(毫秒)`，不要用 `t.advance` 一帧一帧推**（headless 按帧走，推一天要五百多万帧；`--browser` 里是真的等）。
 - **每个测试结束时都清干净：** 没调 `t.end()` 的，`lgui test` 在测试结束时补上：测试通过了照样关界面、查泄漏和 `error` 日志（有问题这个测试失败）；测试已经失败了（比如 `t.end()` 之前的断言没过）只把界面全关掉、缓存清掉，不再加新的错，同一个文件后面的测试不受连带。
@@ -700,11 +701,11 @@ async onOpen() {
 | 列表的 `items` 变了 | 这个列表子项上的补间跳到终值（子项会重新分配），算放完 |
 | 界面关闭 | 全部停掉；碰过的属性还原成 `ui/` 里的值（界面可能被缓存，下次打开要是原样） |
 
-**一个属性一个主人：** 两个补间改同一个控件的同一个属性，后来的接管，从当前值接着走（按属性算，`scale` 拆成 `scaleX`、`scaleY`）。补间碰上别的主人报 `LGUI-RT-282`：齿轮（`gearXY` 管 `dx`/`dy`，`gearSize` 管尺寸和缩放，`gearLook` 管透明度和旋转，`gearColor`、`gearFontSize`）、正在放的 `ui/` 动效里改这个属性的项（绑定表开始放动效时也反过来查）、按钮的 `downEffect="scale"`（缩放）和 `downEffect="dark"`（按钮里各控件的颜色）、绑定表的 `progress` 和长按的 `holdProgress`、写了 `roll` 的文字（`chars`）。两方都要动同一个属性就套一层：外层归一方、里层归另一方，效果相乘（缩放、透明度）或相加（位置、旋转）。补间进行中位置被关联挪了，按新的原位接着算偏移；尺寸被关联拉了，接着往终值写；别的属性被改了开发模式下报 `LGUI-RT-282`。
+**一个属性一个主人：** 两个补间改同一个控件的同一个属性，后来的接管，从当前值接着走（按属性算，`scale` 拆成 `scaleX`、`scaleY`）。补间碰上别的主人报 `LGUI-RT-282`：齿轮（`gearXY` 管 `dx`/`dy`，`gearSize` 管尺寸和缩放，`gearLook` 管透明度和旋转，`gearColor`、`gearFontSize`）、正在放的 `ui/` 动效里改这个属性的项（绑定表开始放动效时也反过来查）、按钮的 `downEffect="dark"`（按钮里各控件的颜色）、绑定表的 `progress` 和长按的 `holdProgress`、写了 `roll` 的文字（`chars`）。两方都要动同一个属性就套一层：外层归一方、里层归另一方，效果相乘（缩放、透明度）或相加（位置、旋转）。补间进行中位置被关联挪了，按新的原位接着算偏移；尺寸被关联拉了，接着往终值写；别的属性被改了开发模式下报 `LGUI-RT-282`。
 
 **轴心：** 补缩放或旋转时控件的轴心是 (0, 0) 报 `LGUI-RT-283`（会从左上角缩放、绕左上角转）。要从一边拉长（血条用 `scaleX`），在 `ui/` 里把轴心设成 (0, 0.5) 这类。
 
-**按钮的按下与回弹：** 按钮组件写了 `downEffect="scale"`（`downEffectValue` 是按下时的缩放，不写是 0.8）的，框架接管 FairyGUI 原来「一下子缩小」的效果：按下 50 毫秒缩到 `downEffectValue`（`Quad.Out`），松开 100 毫秒弹回（`Back.Out`），参数写死。不用写代码、不用进绑定表（没绑 `click` 的按钮照样有），盖住暂停、关闭停掉和补间一样；连点时松开的接管按下的；按下和松开来自框架的手势识别，按住以后手指移出点击的范围（比如在可滚动列表里开始拖动）就弹回。只是视觉效果，不改按钮的位置、尺寸。加载器加载出来的组件里的按钮框架走不到，保持 FairyGUI 原来的一下子缩小（三端一样）。
+**按钮的按下与回弹：** 按钮组件写了 `downEffect="scale"`（`downEffectValue` 是按下时的缩放，不写是 0.8）的，框架接管 FairyGUI 原来「一下子缩小」的效果：按下 50 毫秒缩到 `downEffectValue`（`Quad.Out`），松开 100 毫秒弹回（`Back.Out`），参数写死。不用写代码、不用进绑定表（没绑 `click` 的按钮照样有），盖住暂停、关闭停掉和补间一样；连点时松开的接管按下的；按下和松开来自框架的手势识别，按住以后手指移出点击的范围（比如在可滚动列表里开始拖动）就弹回。只是视觉效果，不改按钮的位置、尺寸，且可与按钮自身的缩放补间（`scale` / `scaleX` / `scaleY`）乘算叠加（三端一致）。加载器加载出来的组件里的按钮框架走不到，保持 FairyGUI 原来的一下子缩小（三端一样）。
 
 **报错**（都是写错了：开发和测试里抛错，正式构建记 `error` 日志、这次调用不生效，不抛进 Controller——绑定开始放的动效和补间抢属性时这次不放，`roll` / `tick` 写错时照常显示、不滚、不定时重算，`itemsOf` 返回空数组）：`LGUI-RT-280` 参数不对，`LGUI-RT-281` 目标不对，`LGUI-RT-282` 属性还有别的主人，`LGUI-RT-283` 轴心是 (0, 0)，`LGUI-RT-284` `roll` / `tick` 写法不对。详见 [error-codes.md](error-codes.md)。
 

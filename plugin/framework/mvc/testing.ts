@@ -147,16 +147,23 @@ class Harness implements TestHarness {
   setValue(path: string, value: number): Promise<void> { return this.step(() => this.sim.setValue(this.backend, this.object(path), value)); }
   choose(path: string, index: number): Promise<void> { return this.step(() => this.sim.choose(this.backend, this.object(path), index)); }
   text(path: string): string {
-    const o = this.object(path);
-    if ('title' in o) {
-      // 和浏览器一样：按钮、标签的文字显示在名为 title 的子控件里，没有它就不显示（写进去的文字读得到，界面上却是空的）。
-      const button = o as UIButton | UILabel;
-      if (!button.child('title')) throw new LgRuntimeError('LGUI-RT-262', `${path} 是按钮或标签，但组件 ${button.componentName} 里没有名为 title 的子控件：它的文字不会显示（浏览器里也一样）。`, '在 ui/ 里给这个组件加一个名为 title 的文字控件（lgui check 也查这一条）；要读组件里别的文字，路径写到那个子控件。');
-      return button.title;
-    }
-    if ('componentName' in o && (o as UIComponent).componentName === 'Common/ArtText') return artTextOf(o as UIComponent) ?? '';
-    if ('text' in o) return (o as UIText).text;
-    throw new LgRuntimeError('LGUI-RT-111', `${path} 不是文字或按钮，读不了文字。`, '换一个文字控件的路径。');
+    const read = (o: UIObject): string => {
+      if ('title' in o) {
+        // 和浏览器一样：按钮、标签的文字显示在名为 title 的子控件里，没有它就不显示（写进去的文字读得到，界面上却是空的）。
+        // 按钮自身的 title 在 FairyGUI 里存的是一份缓存，ItemView / PartView 直接绑定 title 子控件时，画面上显示的是 title 子控件的文字：
+        // 这里先读 button.title（保留 headless 对按钮自身 gearText 的 LGUI-RT-260 检查），再取 title 子控件当前显示的文字。
+        const button = o as UIButton | UILabel;
+        const title = button.child('title');
+        if (!title) throw new LgRuntimeError('LGUI-RT-262', `${path} 是按钮或标签，但组件 ${button.componentName} 里没有名为 title 的子控件：它的文字不会显示（浏览器里也一样）。`, '在 ui/ 里给这个组件加一个名为 title 的文字控件（lgui check 也查这一条）；要读组件里别的文字，路径写到那个子控件。');
+        const own = button.title;
+        if ('title' in title || 'text' in title || ('componentName' in title && (title as UIComponent).componentName === 'Common/ArtText')) return read(title);
+        return own;
+      }
+      if ('componentName' in o && (o as UIComponent).componentName === 'Common/ArtText') return artTextOf(o as UIComponent) ?? '';
+      if ('text' in o) return (o as UIText).text;
+      throw new LgRuntimeError('LGUI-RT-111', `${path} 不是文字或按钮，读不了文字。`, '换一个文字控件的路径。');
+    };
+    return read(this.object(path));
   }
   /** 真的显示着：自己和各级父组件都显示，也没被齿轮或组藏起来。 */
   visible(path: string): boolean { return this.object(path).shown; }
@@ -183,12 +190,11 @@ class Harness implements TestHarness {
     if (!('numItems' in o)) throw new LgRuntimeError('LGUI-RT-111', `${path} 不是列表或树。`, '换一个列表或树的路径。');
     return (o as UIList).numItems;
   }
-  /** 控件现在的样子（和 this.tween 同一个意思）。headless 不算布局：尺寸由布局决定、补间也没碰过时，读 width、height 报 LGUI-RT-260。 */
+  /** 控件现在的样子（快照，存下来不会跟着后面的补间变；和 this.tween 同一个意思）。headless 不算布局：尺寸由布局决定、补间也没碰过时，读 width、height 报 LGUI-RT-260。 */
   look(path: string): Look {
     const o = this.object(path);
     const has = (prop: TweenProp): number | undefined => o.supports(prop) ? o.getProp(prop) : undefined;
     const press = 'pressScale' in o ? (o as UIButton).pressScale : 1;
-    const color = has('color');
     const size = (prop: 'width' | 'height'): number => {
       const unknown = (o as UnknownLayout).unknownLayout?.size;
       if (unknown && !tweened(o, prop)) {
@@ -196,19 +202,28 @@ class Harness implements TestHarness {
       }
       return o.getProp(prop);
     };
+    // 调用时拍下每一项的快照值；headless 里读不了的项（受布局或齿轮影响报 LGUI-RT-260）只把错误留到真正访问那一项时再抛，
+    // 这样读不受影响的项（比如 .alpha）不会被 .width 拦住，存下来的快照值也不会再跟着后续补间变。
+    const snap = <T>(read: () => T): PropertyDescriptor => {
+      try {
+        return {enumerable: true, value: read()};
+      } catch (error) {
+        return {enumerable: true, get() { throw error; }};
+      }
+    };
     const look: Partial<Look> = {};
     Object.defineProperties(look, {
-      dx: {enumerable: true, get: () => o.getProp('x') - originOf(o, 'x')},
-      dy: {enumerable: true, get: () => o.getProp('y') - originOf(o, 'y')},
-      scaleX: {enumerable: true, get: () => o.getProp('scaleX') * press},
-      scaleY: {enumerable: true, get: () => o.getProp('scaleY') * press},
-      rotation: {enumerable: true, get: () => o.getProp('rotation')},
-      alpha: {enumerable: true, get: () => o.getProp('alpha')},
-      width: {enumerable: true, get: () => size('width')},
-      height: {enumerable: true, get: () => size('height')},
-      color: {enumerable: true, get: () => color === undefined ? undefined : '#' + (Math.round(o.getProp('color')) & 0xffffff).toString(16).padStart(6, '0')},
-      fontSize: {enumerable: true, get: () => has('fontSize')},
-      fillAmount: {enumerable: true, get: () => has('fillAmount')}
+      dx: snap(() => o.getProp('x') - originOf(o, 'x')),
+      dy: snap(() => o.getProp('y') - originOf(o, 'y')),
+      scaleX: snap(() => o.getProp('scaleX') * press),
+      scaleY: snap(() => o.getProp('scaleY') * press),
+      rotation: snap(() => o.getProp('rotation')),
+      alpha: snap(() => o.getProp('alpha')),
+      width: snap(() => size('width')),
+      height: snap(() => size('height')),
+      color: snap(() => { const c = has('color'); return c === undefined ? undefined : '#' + (Math.round(c) & 0xffffff).toString(16).padStart(6, '0'); }),
+      fontSize: snap(() => has('fontSize')),
+      fillAmount: snap(() => has('fillAmount'))
     });
     return look as Look;
   }

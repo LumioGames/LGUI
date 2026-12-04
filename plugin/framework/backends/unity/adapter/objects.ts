@@ -272,6 +272,8 @@ export function createObjectAdapter(fgui: NativeFairyGUI, now: () => number, toP
     get promptText(): string { return this.native.promptText; }
     set promptText(value: string) { this.native.promptText = value; }
     onChange(handler: (value: string) => void): Unsubscribe { return this.listen(this.native.onChanged, () => handler(this.native.text)); }
+    onFocus(handler: () => void): Unsubscribe { return this.listen(this.native.onFocusIn, () => handler()); }
+    onBlur(handler: () => void): Unsubscribe { return this.listen(this.native.onFocusOut, () => handler()); }
   }
   /** FairyGUI.ButtonMode 的名字。不假定 PuerTS 给的是数字：数字按序号，字符串按名字，枚举对象用它的 ToString()；认不出的原样写出来。 */
   const buttonModeName = (value: unknown): string => {
@@ -315,12 +317,26 @@ export function createObjectAdapter(fgui: NativeFairyGUI, now: () => number, toP
     private press = 1;
     private pressBase: [number, number] | null = null;
     get pressScale(): number { return this.press; }
-    // FairyGUI-unity 的按下缩放本来就改 GObject 的 scale（轴心在按钮中间，上游设的）；这里一样，只是带缓动。
+    // 按压缩放与代码补间缩放乘算叠加（#19）：按下时记住基础 scale，期间 getProp/setProp 读写基础 scale，
+    // 再把 baseScale * press 写进 FairyGUI，和 H5（CSS scale × transform）与 headless 保持三端一致。
     set pressScale(value: number) {
       if (!this.pressBase) this.pressBase = [this.native.scaleX, this.native.scaleY];
       this.press = value;
       this.native.SetScale(this.pressBase[0] * value, this.pressBase[1] * value);
       if (value === 1) this.pressBase = null;
+    }
+    override getProp(prop: TweenProp): number {
+      if (this.pressBase && prop === 'scaleX') return this.pressBase[0];
+      if (this.pressBase && prop === 'scaleY') return this.pressBase[1];
+      return super.getProp(prop);
+    }
+    override setProp(prop: TweenProp, value: number): void {
+      if (this.pressBase && (prop === 'scaleX' || prop === 'scaleY')) {
+        this.pressBase[prop === 'scaleX' ? 0 : 1] = value;
+        this.native.SetScale(this.pressBase[0] * this.press, this.pressBase[1] * this.press);
+        return;
+      }
+      super.setProp(prop, value);
     }
   }
   class UnityImage extends UnityObject implements UIImage {

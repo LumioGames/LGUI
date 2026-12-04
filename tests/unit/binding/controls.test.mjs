@@ -118,3 +118,18 @@ test('齿轮藏起来的按钮：切到它显示的页以后才能点（绑定�
   await sim.click(backend, panel.child('extraButton'));
   assert.equal(ui.get().clicks, 1);
 });
+
+test('#20：输入框 focus / blur 绑定：点击输入框触发 focus，点到别的控件触发 blur；用错控件报 LGUI-RT-063', async () => {
+  const {backend, panel, sim, mount} = await setup();
+  const events = [];
+  mount({
+    nameInput: {focus: () => events.push('focus'), blur: () => events.push('blur')},
+    fullButton: {click: () => events.push('btn')}
+  });
+  await sim.click(backend, panel.child('nameInput'));
+  await sim.click(backend, panel.child('nameInput'));
+  await sim.click(backend, panel.child('fullButton'));
+  assert.deepEqual(events, ['focus', 'blur', 'btn']);
+  assert.throws(() => mount({nameText: {focus: () => {}}}), e => e.code === 'LGUI-RT-063' && /focus/.test(e.message));
+  assert.throws(() => mount({nameText: {blur: () => {}}}), e => e.code === 'LGUI-RT-063' && /blur/.test(e.message));
+});

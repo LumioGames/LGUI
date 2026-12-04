@@ -203,6 +203,18 @@ class H5Input extends H5Text implements UIInput {
     element.addEventListener('compositionend', onEnd);
     return () => { element.removeEventListener('input', onInput); element.removeEventListener('compositionend', onEnd); };
   }
+  onFocus(handler: () => void): Unsubscribe {
+    const element = this.native.element;
+    const listener = (): void => handler();
+    element.addEventListener('focusin', listener);
+    return () => element.removeEventListener('focusin', listener);
+  }
+  onBlur(handler: () => void): Unsubscribe {
+    const element = this.native.element;
+    const listener = (): void => handler();
+    element.addEventListener('focusout', listener);
+    return () => element.removeEventListener('focusout', listener);
+  }
 }
 
 /** FairyGUI 的 ButtonMode（0、1、2）对应的名字。 */

@@ -161,8 +161,60 @@ function downEffectOf(component) {
   return {type: button.downEffect, value: button.downEffectValue !== undefined ? Number(button.downEffectValue) : 0.8};
 }
 
+// 控制器上的 change_page 动作：页 ID 换成页名；~1（同下标）、~2（同名页）原样保留。
+function controllerActions(controller, component, names, childById) {
+  const selfPages = new Map(controller.pages.map(p => [p.id, p.name]));
+  const mapIds = raw => (raw ?? '').split(',').filter(Boolean).map(id => selfPages.get(id) ?? `#${id}`);
+  const out = [];
+  for (const action of controller.actions ?? []) {
+    if (action.type !== 'change_page' || !action.controller) continue;
+    const targetComp = action.objectId ? childById.get(action.objectId)?.ref : component;
+    const targetName = action.objectId ? (names.get(action.objectId) ?? null) : null;
+    if (action.objectId && !targetName) continue;
+    const targetCtrl = targetComp?.controllers.find(c => c.name === action.controller);
+    const rawTarget = action.targetPage ?? '';
+    const targetPage = (rawTarget === '~1' || rawTarget === '~2')
+      ? rawTarget
+      : (targetCtrl?.pages.find(p => p.id === rawTarget)?.name ?? rawTarget);
+    const from = mapIds(action.fromPage);
+    const to = mapIds(action.toPage);
+    out.push({
+      ...(from.length ? {from} : {}),
+      ...(to.length ? {to} : {}),
+      target: targetName,
+      controller: action.controller,
+      targetPage
+    });
+  }
+  return out;
+}
+
+// 组件实例上的控制器初始页覆写：controller="face,4,size,2" → [{ name, page }]（页 ID 换成页名）。
+function instanceControllers(child) {
+  const raw = child.attrs.controller;
+  if (!raw || !child.ref) return undefined;
+  const parts = raw.split(',');
+  const out = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    const name = parts[i], pageId = parts[i + 1];
+    const ctrl = child.ref.controllers.find(c => c.name === name);
+    const page = ctrl?.pages.find(p => p.id === pageId)?.name;
+    if (page !== undefined) out.push({name, page});
+  }
+  return out.length ? out : undefined;
+}
+
+// 组件实例上的属性覆写：<property target="okButton" propertyId="0" value="…"/>。
+function instanceProperties(child) {
+  const out = child.children
+    .filter(node => node.tag === 'property' && node.attrs.target && node.attrs.propertyId !== undefined)
+    .map(node => ({target: node.attrs.target, propertyId: Number(node.attrs.propertyId), value: node.attrs.value ?? ''}));
+  return out.length ? out : undefined;
+}
+
 export function describeComponent(component, model) {
   const names = new Map(component.children.filter(child => child.id && child.name).map(child => [child.id, child.name]));
+  const childById = new Map(component.children.filter(child => child.id).map(child => [child.id, child]));
   return {
     name: component.fullName,
     id: component.id,
@@ -172,7 +224,10 @@ export function describeComponent(component, model) {
     wholeNumbers: component.wholeNumbers ?? undefined,
     ...(component.extension === 'Button' ? buttonSound(model, component.root.children.find(node => node.tag === 'Button')?.attrs) : {}),
     size: component.size.split(',').map(Number),
-    controllers: component.controllers.map(c => ({name: c.name, pages: c.pages.map(page => page.name), selected: c.pages[c.selected]?.name ?? c.pages[0]?.name ?? null})),
+    controllers: component.controllers.map(c => {
+      const actions = controllerActions(c, component, names, childById);
+      return {name: c.name, pages: c.pages.map(page => page.name), selected: c.pages[c.selected]?.name ?? c.pages[0]?.name ?? null, ...(actions.length ? {actions} : {})};
+    }),
     ...(component.extension === 'Button' && downEffectOf(component) ? {downEffect: downEffectOf(component)} : {}),
     // 组件自己的轴心（列表子项、界面根节点用它；实例上写的优先）。
     ...(component.root.attrs.pivot ? {pivot: pair(component.root.attrs.pivot, [0, 0])} : {}),
@@ -183,20 +238,26 @@ export function describeComponent(component, model) {
       // 组的自动排布（hz、vt）、组自己的关联和 gearXY 会挪动组里的控件；有排布的组上的 gearSize 会改组里控件的尺寸
       layout: group.attrs.layout && group.attrs.layout !== 'none' ? group.attrs.layout : undefined, ...layoutOf(group)
     })),
-    children: component.children.filter(child => child.kind && child.name).map(child => ({
-      name: child.name,
-      elementId: child.id,
-      kind: child.kind,
-      ref: child.tag === 'component' ? child.ref?.fullName ?? null : null,
-      defaultItem: child.kind === 'list' || child.kind === 'tree' ? child.ref?.fullName ?? null : null,
-      rect: [...(child.attrs.xy ?? '0,0').split(',').map(Number), ...(child.attrs.size ?? '0,0').split(',').map(Number)],
-      props: props(child, model),
-      group: child.attrs.group ?? null,
-      gears: gears(child, component),
-      layout: layoutOf(child),
-      // 按钮自带的 button 控制器、组件实例上覆写的控制器页面
-      overrides: child.children.filter(node => node.tag === 'Button' || node.tag === 'ProgressBar').map(node => ({tag: node.tag, attrs: node.attrs}))
-    }))
+    children: component.children.filter(child => child.kind && child.name).map(child => {
+      const controllers = instanceControllers(child);
+      const properties = instanceProperties(child);
+      return {
+        name: child.name,
+        elementId: child.id,
+        kind: child.kind,
+        ref: child.tag === 'component' ? child.ref?.fullName ?? null : null,
+        defaultItem: child.kind === 'list' || child.kind === 'tree' ? child.ref?.fullName ?? null : null,
+        rect: [...(child.attrs.xy ?? '0,0').split(',').map(Number), ...(child.attrs.size ?? '0,0').split(',').map(Number)],
+        props: props(child, model),
+        group: child.attrs.group ?? null,
+        gears: gears(child, component),
+        layout: layoutOf(child),
+        ...(controllers ? {controllers} : {}),
+        ...(properties ? {properties} : {}),
+        // 按钮自带的 button 控制器、组件实例上覆写的控制器页面
+        overrides: child.children.filter(node => node.tag === 'Button' || node.tag === 'ProgressBar').map(node => ({tag: node.tag, attrs: node.attrs}))
+      };
+    })
   };
 }
 

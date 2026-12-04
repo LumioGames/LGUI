@@ -73,6 +73,7 @@ LGUI 的每条报错都带错误码，并写明：哪个文件哪一行（如果
 | `LGUI-CLI-142` | 工程配置的 `defaultFont` 不是 `ui/fonts/` 里的字体（系统字体名也不行，各平台不一样） | 把字体文件放进 `ui/fonts/<名字>.ttf`，或者把 `defaultFont` 改成 `ui/fonts/` 里的名字，或者改成 `null`（用系统默认字体） |
 | `LGUI-CLI-143` | `lgui unity export`：工程用了项目字体（Unity 上是 TextMesh Pro 字体），Unity 工程里没有 TMP Settings，导出要从 `com.unity.ugui` 自带的 TMP Essential Resources 资源包导入，但找不到资源包（报错里列出找过的位置：工程的 `Library/PackageCache/com.unity.ugui@…/`、`Packages/com.unity.ugui/`、Unity Hub 默认安装位置或 Windows `%LOCALAPPDATA%\Programs\Unity\<版本>` 用户安装位置里这个版本的内置包），或者资源包读不了、里面没有 TMP Settings、写入失败。什么都不写 | 用这个版本的 Unity 打开一次工程再导出；Unity 装在这些候选位置之外时，在 Unity 里点 Window → TextMeshPro → Import TMP Essential Resources 导入一次，再导出 |
 | `LGUI-CLI-144` | `lgui unity export`：工程使用了代码图标（`icon://…`、`lgui.app({ icons })` 或 `lgui.registerIcons`），Unity 后端不支持代码图标；什么都不写 | 要导出到 Unity 就把图标换成 `ui/` 包里登记的 PNG 图片，删掉代码图标定义和 `icon://` 引用；只出网页包的工程不用跑 `unity export` |
+| `LGUI-CLI-145` | 工程配置 `fontSources` 里的路径不存在 | 写成相对工程根目录存在的配表目录或文件路径（比如 `["../Config"]`），或者删掉这一项 |
 | `LGUI-CLI-150` | `lgui build` 的输出目录（`--out`）不安全：为空、指向文件系统根目录、工程根目录或其上级目录、与 `src/` / `host/` / `ui/` / `i18n/` / `tests/` / `.lgui/framework/` / `.git/` / `node_modules/` 重叠、目标已存在但不是文件夹，或者路径经过符号链接（构建成功后会整目录替换输出目录） | 用默认的 `dist/`，或者把 `--out` 指向独立的真实文件夹（如 `--out dist`、`--out build/web`） |
 | `LGUI-CLI-160` | `lgui ux crop` / `lgui ux page` 的参数不对（图片或 design.json 找不到、`--rect` 超出图片或写法不对、`--zoom` / `--step` / `--scale` / `--colors` 不是合适的数） | 照用法写：`lgui ux crop <原型图> --rect x,y,宽,高 --scale <换算>`、`lgui ux page <design.json 所在的文件夹>` |
 | `LGUI-CLI-161` | `lgui ux crop` 读不了图片 | 用 PNG、JPG 或 WebP |
@@ -113,7 +114,7 @@ LGUI 的每条报错都带错误码，并写明：哪个文件哪一行（如果
 | `LGUI-RT-071` | 加载器要显示 `ui://包名/图片名`，但那个包没有加载（不是这个界面依赖的包）；写错了，开发和测试里抛错 | 让界面用到那个包的组件（比如列表的 `defaultItem`，或者用那个包里的按钮组件、给它的 `icon` 赋值），打开界面时就会一起加载 |
 | `LGUI-RT-072` | 代码图标定义不合法（注册名带了 `icon://` 前缀或含非法字符、`shapes` 为空、图元类型未知、宽高或 `viewBox` 不是正数）、引用了未注册的 `icon://<名字>`，或者在 Unity 后端上使用了代码图标 | 按 ui-spec.md 第 5.2 节和 mvc-spec.md 第 4 节检查图标名字和定义，在 `lgui.app({ icons })` 或 `lgui.registerIcons` 里注册；Unity 工程改用 `ui://` 图片资源 |
 | `LGUI-RT-080` | 打开界面失败（界面包加载失败、组件不存在、`onOpen` 或绑定出错等），不会显示打开了一半的界面。`onOpen` 成功之后的钩子出错不是这个码，界面留着 | 按报错里的原因改 |
-| `LGUI-RT-081` | 界面在打开的过程中（或在 modal 队列里排队时）被关闭了，这次打开已取消 | 一般不需要处理 |
+| `LGUI-RT-081` | 界面在打开的过程中（加载资源、在 modal 队列里排队或等语言切换时）被关闭了，这次打开已取消，`lgui.ui.open` 返回的 Promise 以此错误 reject | 这是正常的取消信号（防止调用方拿到半成品界面）；用 `void lgui.ui.open(...)` 且可能在打开完成前关闭该界面时，需要 `.catch` 接住 `LGUI-RT-081`（否则会变成未处理的 Promise 拒绝），或者等打开完成后再关 |
 | `LGUI-RT-082` | 关闭一个没有打开的界面（只记 `info` 日志，不算错误） | 不需要处理 |
 | `LGUI-RT-083` | `popTo` 的目标界面没有打开 | 先确认它已经打开 |
 | `LGUI-RT-084` | 对已经打开（或正在打开）的界面再 `open`，又登记了 `onClose`：这个回调不会被调用 | 先用 `lgui.ui.isOpen` 判断；要知道它什么时候关，在第一次打开时登记 `onClose`，或者收听 `lgui.events.viewClosed` |
@@ -147,7 +148,7 @@ LGUI 的每条报错都带错误码，并写明：哪个文件哪一行（如果
 | `LGUI-RT-263` | `lgui test --browser` 不支持的写法：子测试（`t.test`）、`mock`、`done` 回调、`async` 的 `describe`、`t.advance` 一次超过 10 秒（浏览器里是真的等） | 浏览器里的测试只用 `test` / `describe`、`before` / `after` / `beforeEach` / `afterEach` 和 `node:assert/strict`；跨天这类长时间用 `lgui.time.setServerOffset`；必须用这些写法的测试不加 `--browser` |
 | `LGUI-RT-280` | 代码补间（`this.tween`）参数不对：`duration` 没写或为负；属性名不认识；控件不支持这一项（组件上写 `color`、图片上写 `fontSize`、没设填充方式写 `fillAmount`）；值不是有限数字或超出范围（`alpha`、`fillAmount` 不在 0–1，`progress` 不在 0–100，缩放、尺寸、字号、`chars` 为负，颜色不是 `#rrggbb`）；`scale` 和 `scaleX` / `scaleY` 写在一起；`from` 里有终值里没有的属性；缓动名不对；`repeat` 不是不小于 -1 的整数，或者一直循环又 `duration: 0`；`delay` 为负 | 按 mvc-spec 第 16 节的属性表和选项改 |
 | `LGUI-RT-281` | 补间的目标不对：不是控件、不在这个界面自己的组件里（跨界面）、已经销毁、重建后按路径在新组件上找不到；`itemsOf` 用在虚拟列表上（或者传的不是列表；正式构建里只记 error 日志，返回空数组）。补间进行中目标被销毁（不是关闭、重建、列表换数据这几种情况）也报这个，说明框架漏了一种情况 | 目标写这个界面自己的 `this.ui.<控件>`；横版、竖版里控件名要一致；要逐个弹出的列表用不滚动的普通列表。补间中途目标被销毁的，把复现步骤报给 LGUI |
-| `LGUI-RT-282` | 这个属性还有别的主人，两边会抢：齿轮（`gearXY`、`gearSize`、`gearLook`、`gearColor`、`gearFontSize`）、正在放的 `ui/` 动效里改它的项（绑定表开始放动效时也反过来查）（按钮、标签的颜色、字号也查标题 `title` 上的动效和齿轮）、按钮的 `downEffect="scale"`（缩放）/ `downEffect="dark"`（按钮里的颜色）、绑定表的 `progress` 和 `holdProgress`、写了 `roll` 的文字（`chars`）；`roll` 的文字归 `gearText` 或动效的 Text 项管；补间进行中属性被别人改了（开发模式）。正式构建里只记 error 日志：补间这次不生效，绑定开始放的动效这次不放，不从 `Model.set` 抛进 Controller | 同一个控件的同一个属性只交给一方；两方都要动就套一层（外层归一方、里层归另一方） |
+| `LGUI-RT-282` | 这个属性还有别的主人，两边会抢：齿轮（`gearXY`、`gearSize`、`gearLook`、`gearColor`、`gearFontSize`）、正在放的 `ui/` 动效里改它的项（绑定表开始放动效时也反过来查）（按钮、标签的颜色、字号也查标题 `title` 上的动效和齿轮）、按钮的 `downEffect="dark"`（按钮里的颜色）、绑定表的 `progress` 和 `holdProgress`、写了 `roll` 的文字（`chars`）；`roll` 的文字归 `gearText` 或动效的 Text 项管；补间进行中属性被别人改了（开发模式）。正式构建里只记 error 日志：补间这次不生效，绑定开始放的动效这次不放，不从 `Model.set` 抛进 Controller | 同一个控件的同一个属性只交给一方；两方都要动就套一层（外层归一方、里层归另一方） |
 | `LGUI-RT-283` | 补缩放或旋转，控件的轴心是 (0, 0)：会从左上角缩放、绕左上角转 | 在 `ui/` 里设轴心：从中间缩放、旋转设 (0.5, 0.5)；要从一边拉长（血条用 `scaleX`）设成 (0, 0.5) 这类 |
 | `LGUI-RT-284` | 绑定的 `roll` / `tick` 写法不对：`roll` 没配 `text` 或 `progress`、值不是 `pick`、取出的不是数字、`duration` 不对、写在 `ItemView` 里；`tick` 不是正数，或者这一项没有显示词。正式构建里只记 error 日志：`roll` 不生效（照常显示，不滚；后来取出的不是数字时这次不滚），`tick` 不生效 | 按 mvc-spec 第 6.4 节改 |
 | `LGUI-RT-285` | `format.duration` 的写法不是 `'clock'` 或 `'units'`。正式构建里只记 error 日志，按 `'clock'` 显示 | 写 `'clock'`（`05:09`）或 `'units'`（`1天2小时`） |

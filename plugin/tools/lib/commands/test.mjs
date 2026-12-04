@@ -60,7 +60,7 @@ export function selectTestFiles(root, cwd, targets = []) {
 // 测试环境：headless 后端、模拟操作、界面描述、包依赖、配置和文本表。每个测试结束后记下快照，再收尾（见 testing.ts 的 Harness.finish）。
 function writeEnv(root, project, out) {
   const fw = rel => JSON.stringify(posix(path.join(root, '.lgui', 'framework', rel)));
-  const packages = fs.readdirSync(headlessDir(root)).map(file => JSON.parse(fs.readFileSync(path.join(headlessDir(root), file), 'utf8')));
+  const packages = fs.readdirSync(headlessDir(root)).filter(file => file.endsWith('.json') && !file.startsWith('.tmp-')).map(file => JSON.parse(fs.readFileSync(path.join(headlessDir(root), file), 'utf8')));
   const deps = JSON.parse(fs.readFileSync(path.join(root, '.lgui', 'build', 'deps.json'), 'utf8'));
   const texts = readTexts(root, project.languages);
   const translations = translationMaps(extractTexts(readUiModel(uiProjectPath(root))), texts, project.defaultLanguage);
@@ -141,41 +141,45 @@ export function parseTap(text, sourceOf = name => name) {
 export async function runProjectTests(root, project, {files, name} = {}) {
   files ??= selectTestFiles(root, root).files;
   await generateProjectTypes(root);
-  const out = testOutDir(root);
-  fs.rmSync(out, {recursive: true, force: true});
-  fs.mkdirSync(out, {recursive: true});
-  const env = writeEnv(root, project, out);
-  const bundles = [];
-  for (const file of files) {
-    const outfile = path.join(out, posix(path.relative(path.join(root, 'tests'), file)).replace(/\.ts$/, '.mjs').split('/').join('__'));
-    try {
-      await esbuild().build({
-        entryPoints: [file], bundle: true, platform: 'node', format: 'esm', target: 'es2020', outfile,
-        // LGUI_DEV = true：开发模式，写错了直接抛错（见 dev/bundle.mjs 的 webBuildOptions）。
-        // --name：node:test 换成包了一层的版本，名字不匹配的测试标成跳过（数得出筛掉了几个）。
-        alias: {lgui: frameworkEntry(root), ...(name ? {'node:test': runtimeFile('node-test-filter.mjs')} : {})},
-        inject: [env], define: {LGUI_DEV: 'true'}, keepNames: true, absWorkingDir: root, logLevel: 'silent', sourcemap: 'inline'
-      });
-    } catch (error) {
-      throw bundleErrors(error, root);
+  fs.mkdirSync(testOutDir(root), {recursive: true});
+  // 每次运行使用独立子目录，结束时只删自己的目录，并发跑多个 lgui test / --browser 不互删（#21）。
+  const out = fs.mkdtempSync(path.join(testOutDir(root), 'headless-'));
+  try {
+    const env = writeEnv(root, project, out);
+    const bundles = [];
+    for (const file of files) {
+      const outfile = path.join(out, posix(path.relative(path.join(root, 'tests'), file)).replace(/\.ts$/, '.mjs').split('/').join('__'));
+      try {
+        await esbuild().build({
+          entryPoints: [file], bundle: true, platform: 'node', format: 'esm', target: 'es2020', outfile,
+          // LGUI_DEV = true：开发模式，写错了直接抛错（见 dev/bundle.mjs 的 webBuildOptions）。
+          // --name：node:test 换成包了一层的版本，名字不匹配的测试标成跳过（数得出筛掉了几个）。
+          alias: {lgui: frameworkEntry(root), ...(name ? {'node:test': runtimeFile('node-test-filter.mjs')} : {})},
+          inject: [env], define: {LGUI_DEV: 'true'}, keepNames: true, absWorkingDir: root, logLevel: 'silent', sourcemap: 'inline'
+        });
+      } catch (error) {
+        throw bundleErrors(error, root);
+      }
+      bundles.push(outfile);
     }
-    bundles.push(outfile);
+    const snapshotDir = path.join(out, 'snapshots');
+    fs.mkdirSync(snapshotDir);
+    // lgui test 本身被别的测试工具调用时（比如在 node --test 里），去掉 NODE_TEST_CONTEXT，否则子进程会把结果报给外层而不是输出 TAP。
+    const childEnv = {...process.env, LGUI_TEST_SNAPSHOTS: snapshotDir, LGUI_TEST_NAME: name ?? ''};
+    delete childEnv.NODE_TEST_CONTEXT;
+    const tap = spawnSync(process.execPath, ['--enable-source-maps', '--test', '--test-reporter=tap', '--test-concurrency=1', ...bundles], {
+      cwd: root, encoding: 'utf8', env: childEnv, maxBuffer: 64 * 1024 * 1024
+    });
+    const output = tap.stdout + tap.stderr;
+    const sources = new Map(bundles.map((bundle, i) => [path.resolve(bundle), posix(path.relative(root, files[i]))]));
+    const results = parseTap(tap.stdout, n => sources.get(path.resolve(n)) ?? n);
+    // 子进程没正常结束、又没读出失败的测试（崩溃、被杀掉）：也算失败，不能当成通过。
+    if (tap.status !== 0 && !results.some(r => !r.ok)) results.push({name: `测试进程异常退出（${tap.error?.message ?? `退出码 ${tap.status ?? tap.signal}`}）`, ok: false, skipped: false, todo: false, filtered: false});
+    const snapshots = Object.assign({}, ...fs.readdirSync(snapshotDir).map(f => JSON.parse(fs.readFileSync(path.join(snapshotDir, f), 'utf8'))));
+    return {files, results, snapshots, output};
+  } finally {
+    fs.rmSync(out, {recursive: true, force: true});
   }
-  const snapshotDir = path.join(out, 'snapshots');
-  fs.mkdirSync(snapshotDir);
-  // lgui test 本身被别的测试工具调用时（比如在 node --test 里），去掉 NODE_TEST_CONTEXT，否则子进程会把结果报给外层而不是输出 TAP。
-  const childEnv = {...process.env, LGUI_TEST_SNAPSHOTS: snapshotDir, LGUI_TEST_NAME: name ?? ''};
-  delete childEnv.NODE_TEST_CONTEXT;
-  const tap = spawnSync(process.execPath, ['--enable-source-maps', '--test', '--test-reporter=tap', '--test-concurrency=1', ...bundles], {
-    cwd: root, encoding: 'utf8', env: childEnv, maxBuffer: 64 * 1024 * 1024
-  });
-  const output = tap.stdout + tap.stderr;
-  const sources = new Map(bundles.map((bundle, i) => [path.resolve(bundle), posix(path.relative(root, files[i]))]));
-  const results = parseTap(tap.stdout, n => sources.get(path.resolve(n)) ?? n);
-  // 子进程没正常结束、又没读出失败的测试（崩溃、被杀掉）：也算失败，不能当成通过。
-  if (tap.status !== 0 && !results.some(r => !r.ok)) results.push({name: `测试进程异常退出（${tap.error?.message ?? `退出码 ${tap.status ?? tap.signal}`}）`, ok: false, skipped: false, todo: false, filtered: false});
-  const snapshots = Object.assign({}, ...fs.readdirSync(snapshotDir).map(f => JSON.parse(fs.readFileSync(path.join(snapshotDir, f), 'utf8'))));
-  return {files, results, snapshots, output};
 }
 
 // ---------- --browser ----------
@@ -222,7 +226,7 @@ async function fitWindowToViewport(cdp, width, height) {
 // 测试页面的入口：h5 后端、浏览器里的模拟操作和测试环境（test/browser-env.mjs）。
 function writeBrowserEnv(root, project, out) {
   const fw = rel => JSON.stringify(posix(path.join(root, '.lgui', 'framework', rel)));
-  const packages = fs.readdirSync(headlessDir(root)).map(file => JSON.parse(fs.readFileSync(path.join(headlessDir(root), file), 'utf8')));
+  const packages = fs.readdirSync(headlessDir(root)).filter(file => file.endsWith('.json') && !file.startsWith('.tmp-')).map(file => JSON.parse(fs.readFileSync(path.join(headlessDir(root), file), 'utf8')));
   const sounds = {};
   for (const p of packages) for (const s of p.sounds ?? []) { const url = `ui://${p.package}/${s.name}`; sounds[url] = url; sounds[`ui://${p.id}${s.id}`] = url; }
   const file = path.join(out, 'env.ts');
@@ -302,51 +306,53 @@ const withTimeout = (promise, ms, message) => {
 /** 在真浏览器里跑测试（h5 后端），返回和 runProjectTests 一样的 { files, results, snapshots, output }。每个测试一个新页面。 */
 export async function runBrowserTests(root, project, {files, name} = {}) {
   files ??= selectTestFiles(root, root).files;
-  const out = path.join(testOutDir(root), 'browser');
-  fs.rmSync(testOutDir(root), {recursive: true, force: true});
-  fs.mkdirSync(out, {recursive: true});
-  // 先生成界面包（顺带用 OpenFairyGUI 校验 ui/），再生成类型和 headless 描述（声音表要用）。
-  await generateWeb(uiProjectPath(root), path.join(out, 'ui'));
-  await generateProjectTypes(root, {validated: true});
-  const model = readUiModel(uiProjectPath(root));
-  generateTranslations(root, model, project.languages, path.join(out, 'i18n'), project.defaultLanguage, {format: 'json'});
-  await generateFonts(root, project, model, path.join(out, 'ui', 'fonts'), 'woff2');
-  const env = writeBrowserEnv(root, project, out);
-  const bundles = [];
-  for (const file of files) {
-    const bundle = posix(path.relative(path.join(root, 'tests'), file)).replace(/\.ts$/, '.js').split('/').join('__');
-    try {
-      await esbuild().build({
-        entryPoints: [file], bundle: true, platform: 'browser', format: 'esm', target: 'es2020', outfile: path.join(out, bundle),
-        alias: {lgui: frameworkEntry(root)}, inject: [env], plugins: [browserShims], define: {LGUI_DEV: 'true'}, keepNames: true, absWorkingDir: root, logLevel: 'silent', sourcemap: 'inline'
-      });
-    } catch (error) {
-      throw bundleErrors(error, root);
-    }
-    bundles.push({file, bundle, source: posix(path.relative(root, file))});
-  }
-
-  const server = await serveDir(out);
-  const pageUrl = `http://127.0.0.1:${server.address().port}/page.html?file=`;
-  const browser = await launchBrowser();
-  const results = [];
-  const snapshots = {};
-  const output = [];
-  // 开一个新页面并加载测试文件；返回页面、页面报错和测试清单（加载失败时 list 是 null）。
-  const open = async bundle => {
-    const page = await browser.newPage({viewport: {width: 1920, height: 1080}, hasTouch: true, locale: project.defaultLanguage});
-    const errors = [];
-    page.on('pageerror', e => errors.push(String(e.stack ?? e.message ?? e)));
-    page.on('console', m => { if (m.type() === 'error') output.push(`  [页面控制台] ${m.text()}`); });
-    const cdp = await page.context().newCDPSession(page);
-    await fitWindowToViewport(cdp, 1920, 1080);
-    await page.exposeFunction('__lguiInput', inputHandler(page, cdp));
-    await page.goto(pageUrl + encodeURIComponent(bundle));
-    await page.waitForFunction(() => window.__lguiLoaded || window.__lguiLoadError, null, {timeout: 30_000});
-    const loadError = await page.evaluate(() => window.__lguiLoadError ?? null);
-    return {page, errors, loadError, list: loadError ? null : await page.evaluate(() => window.__lguiTesting.list())};
-  };
+  fs.mkdirSync(testOutDir(root), {recursive: true});
+  // 每次运行使用独立子目录，结束时只删自己的目录，并发跑多个 lgui test / --browser 不互删（#21）。
+  const out = fs.mkdtempSync(path.join(testOutDir(root), 'browser-'));
+  let server = null;
+  let browser = null;
   try {
+    // 先生成界面包（顺带用 OpenFairyGUI 校验 ui/），再生成类型和 headless 描述（声音表要用）。
+    await generateWeb(uiProjectPath(root), path.join(out, 'ui'));
+    await generateProjectTypes(root, {validated: true});
+    const model = readUiModel(uiProjectPath(root));
+    generateTranslations(root, model, project.languages, path.join(out, 'i18n'), project.defaultLanguage, {format: 'json'});
+    await generateFonts(root, project, model, path.join(out, 'ui', 'fonts'), 'woff2');
+    const env = writeBrowserEnv(root, project, out);
+    const bundles = [];
+    for (const file of files) {
+      const bundle = posix(path.relative(path.join(root, 'tests'), file)).replace(/\.ts$/, '.js').split('/').join('__');
+      try {
+        await esbuild().build({
+          entryPoints: [file], bundle: true, platform: 'browser', format: 'esm', target: 'es2020', outfile: path.join(out, bundle),
+          alias: {lgui: frameworkEntry(root)}, inject: [env], plugins: [browserShims], define: {LGUI_DEV: 'true'}, keepNames: true, absWorkingDir: root, logLevel: 'silent', sourcemap: 'inline'
+        });
+      } catch (error) {
+        throw bundleErrors(error, root);
+      }
+      bundles.push({file, bundle, source: posix(path.relative(root, file))});
+    }
+
+    server = await serveDir(out);
+    const pageUrl = `http://127.0.0.1:${server.address().port}/page.html?file=`;
+    browser = await launchBrowser();
+    const results = [];
+    const snapshots = {};
+    const output = [];
+    // 开一个新页面并加载测试文件；返回页面、页面报错和测试清单（加载失败时 list 是 null）。
+    const open = async bundle => {
+      const page = await browser.newPage({viewport: {width: 1920, height: 1080}, hasTouch: true, locale: project.defaultLanguage});
+      const errors = [];
+      page.on('pageerror', e => errors.push(String(e.stack ?? e.message ?? e)));
+      page.on('console', m => { if (m.type() === 'error') output.push(`  [页面控制台] ${m.text()}`); });
+      const cdp = await page.context().newCDPSession(page);
+      await fitWindowToViewport(cdp, 1920, 1080);
+      await page.exposeFunction('__lguiInput', inputHandler(page, cdp));
+      await page.goto(pageUrl + encodeURIComponent(bundle));
+      await page.waitForFunction(() => window.__lguiLoaded || window.__lguiLoadError, null, {timeout: 30_000});
+      const loadError = await page.evaluate(() => window.__lguiLoadError ?? null);
+      return {page, errors, loadError, list: loadError ? null : await page.evaluate(() => window.__lguiTesting.list())};
+    };
     for (const {bundle, source} of bundles) {
       let fresh = await open(bundle);
       if (fresh.loadError || fresh.errors.length) {
@@ -379,12 +385,15 @@ export async function runBrowserTests(root, project, {files, name} = {}) {
       }
       if (fresh) await fresh.page.close();
     }
+    return {files, results, snapshots, output: output.join('\n')};
   } finally {
-    await browser.close();
-    server.closeAllConnections();
-    await new Promise(resolve => server.close(resolve));
+    if (browser) await browser.close();
+    if (server) {
+      server.closeAllConnections();
+      await new Promise(resolve => server.close(resolve));
+    }
+    fs.rmSync(out, {recursive: true, force: true});
   }
-  return {files, results, snapshots, output: output.join('\n')};
 }
 
 /** 一行汇总：跑了几个文件、几个测试，通过、失败、跳过、按名字筛掉了几个。 */

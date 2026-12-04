@@ -18,6 +18,7 @@ function writeProject(root) {
     <component id="n22" name="frame" src="framelb1" xy="40,200" size="400,60"><Label title="标题"/></component>
     <component id="n23" name="toggle" src="toggle01" xy="40,280" size="120,60"/>
     <component id="n24" name="bottomToggle" src="toggle01" xy="40,1000" size="120,60"/>
+    <component id="n25" name="titledBtn" src="titbtn01" xy="200,280" size="140,60"/>
   </displayList>`));
   add(path.join(main, 'MainView.xml'));
   add(path.join(main, 'MainView@portrait.xml'));
@@ -42,6 +43,13 @@ function writeProject(root) {
     <graph id="n0" name="bg" xy="0,0" size="120,60" type="rect" fillColor="#556677"/>
   </displayList>
   <Button mode="Check"/>
+</component>`,
+    'TitledBtn.xml': `<component size="140,60" extention="Button">
+  <controller name="button" pages="0,up,1,down" selected="0"/>
+  <displayList>
+    <text id="n0" name="title" xy="0,0" size="140,60" fontSize="24" color="#ffffff" autoSize="none" text="原字"/>
+  </displayList>
+  <Button/>
 </component>`,
     'Tags.xml': `<component size="600,200">
   <displayList>
@@ -73,6 +81,7 @@ function writeProject(root) {
   fs.writeFileSync(pkg, fs.readFileSync(pkg, 'utf8').replace('  </resources>', `    <component id="chatbar1" name="ChatBar.xml" path="/"/>
     <component id="framelb1" name="Frame.xml" path="/"/>
     <component id="toggle01" name="Toggle.xml" path="/"/>
+    <component id="titbtn01" name="TitledBtn.xml" path="/" exported="true"/>
     <component id="tagsvw01" name="Tags.xml" path="/" exported="true"/>
     <component id="scrlvw01" name="ScrollTags.xml" path="/" exported="true"/>
     <component id="gearsvw1" name="Gears.xml" path="/" exported="true"/>
@@ -80,8 +89,12 @@ function writeProject(root) {
   </resources>`));
   fs.writeFileSync(path.join(root, 'tests/rules.test.ts'), `import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lgui, View, ItemView } from 'lgui';
+import { lgui, View, ItemView, PartView, pick } from 'lgui';
 import app from '../src/main';
+
+const btnModel = lgui.Model({ label: '新字' });
+class TitledPartView extends PartView<any> { static component = 'Main/TitledBtn'; bind = { title: { text: pick(btnModel, s => s.label) } }; }
+class TitledPopupView extends View<any> { static component = 'Main/MainView'; static layer = 'popup' as const; bind = { titledBtn: { view: TitledPartView } }; }
 
 class TagView extends ItemView { static component = 'Main/Tag'; bind = { title: { text: (d: { label: string }) => d.label } }; }
 class TagsView extends View { static component = 'Main/Tags'; static layer = 'popup' as const; bind = { tags: { items: [{ label: '甲' }, { label: '乙' }], item: TagView } }; }
@@ -116,6 +129,25 @@ test('按钮没有 title 子控件：读文字报 LGUI-RT-262', async () => {
 test('标签的 title 写进 title 子控件', async () => {
   const t = await lgui.testing.start(app);
   assert.deepEqual([t.text('Main/MainView.frame'), t.text('Main/MainView.frame.title')], ['标题', '标题']);
+  t.end();
+});
+
+test('按钮绑定 title 子控件时 t.text 跟随变化', async () => {
+  const t = await lgui.testing.start(app);
+  lgui.ui.closeAll('page');
+  await t.open(TitledPopupView);
+  assert.equal(t.text('Main/MainView.titledBtn'), '新字');
+  btnModel.set({ label: '再改' });
+  assert.equal(t.text('Main/MainView.titledBtn'), '再改');
+  t.end();
+});
+
+test('t.advance(16) 不再多等两帧 settle', async () => {
+  const t = await lgui.testing.start(app);
+  const t0 = performance.now();
+  for (let i = 0; i < 10; i++) await t.advance(16);
+  const avg = (performance.now() - t0) / 10;
+  assert.ok(avg < 40, \`单次 advance(16) 平均耗时 \${avg.toFixed(1)}ms 应小于 40ms\`);
   t.end();
 });
 
@@ -190,10 +222,10 @@ test('lgui test 和 lgui test --browser：规则类的结果一样；关联布�
   assert.equal(b.data.backend, 'h5');
   assert.deepEqual([h.data.files, b.data.files], [['tests/rules.test.ts'], ['tests/rules.test.ts']]);
   const [ho, bo] = [outcomes(h), outcomes(b)];
-  assert.equal(Object.keys(bo).length, 10, JSON.stringify(b.data.results));
+  assert.equal(Object.keys(bo).length, 12, JSON.stringify(b.data.results));
 
   // 规则类两边都通过（每个测试里断言的是具体结果）。列表虚拟化：不能滚动的列表绑定数据不开虚拟列表、两项都在；能滚动的开成虚拟列表。
-  for (const name of ['点按钮，显示点击次数', '打字遵守 maxLength', '按钮没有 title 子控件：读文字报 LGUI-RT-262', '标签的 title 写进 title 子控件', 'Check 按钮点一下选中，再点取消', '视口最底下一行也点得到（无头 Chrome 的窗口比视口矮时会报 Position out of bounds）', '不能滚动的列表绑定数据', '能滚动的列表经绑定开成虚拟列表']) {
+  for (const name of ['点按钮，显示点击次数', '打字遵守 maxLength', '按钮没有 title 子控件：读文字报 LGUI-RT-262', '标签的 title 写进 title 子控件', '按钮绑定 title 子控件时 t.text 跟随变化', 't.advance(16) 不再多等两帧 settle', 'Check 按钮点一下选中，再点取消', '视口最底下一行也点得到（无头 Chrome 的窗口比视口矮时会报 Position out of bounds）', '不能滚动的列表绑定数据', '能滚动的列表经绑定开成虚拟列表']) {
     assert.deepEqual([name, ho[name], bo[name]], [name, true, true], `${headless.stdout}\n${browserRun.stdout}`);
   }
   // headless 不算关联布局、不模拟改属性的齿轮，读到就报 LGUI-RT-260；浏览器里读得到真实的值。

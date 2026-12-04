@@ -13,6 +13,11 @@ import {installTransitionStage, transitionAssigned} from './transition-stage';
 import {installNineSlice, nineSliceAssigned, nineSliceFields} from './nine-slice';
 import {installCodeIcons, loaderFields} from './code-icon';
 import {installTouchableOpaque, touchableOpaqueAssigned, touchableOpaqueFields} from './touchable-opaque';
+import {installImageTint} from './image-tint';
+import {installBlendMode} from './blend-mode';
+import {installShapeEllipse} from './shape-ellipse';
+import {installFlipTransform, flipAssigned, flipFields} from './flip-transform';
+import {installInputPromptColor, inputPromptFields} from './input-prompt-color';
 
 /** 装上全部钩子（装过就不再装）。要在创建任何 FairyGUI 对象之前调用。
  * 装不上时报 LGUI-RT-230 / 231；之后再调用原样再报，不会把已经装上的钩子再包一层。 */
@@ -28,6 +33,11 @@ export const installFairyGuiPatches: () => void = once(() => {
   installNineSlice();
   installCodeIcons();
   installTouchableOpaque();
+  installImageTint();
+  installBlendMode();
+  installShapeEllipse();
+  installFlipTransform();
+  installInputPromptColor();
 });
 
 // 钩子里读的上游字段：构造函数里设的，各建一个对象查一遍；不在构造函数里设的，查上游设它的地方还在不在。
@@ -35,12 +45,16 @@ function checkFields(): void {
   fields(2, new fgui.UIPackage(), 'UIPackage', ['_items']);
   const comp = new fgui.GComponent();
   fields(14, comp.element, 'UIElement', touchableOpaqueFields);
+  fields(18, comp.element, 'UIElement', flipFields);
   comp.dispose();
   const text = new fgui.GTextField();
   fields(4, text.element, 'TextField', textFields);
   fields(8, text.element, 'TextField', shrinkFields);
   fields(4, Reflect.get(text.element, '_textFormat') as object, 'TextFormat', ['shadowOffset', 'shadowColor', 'outline', 'outlineColor', 'size', 'lineSpacing']);
   text.dispose();
+  const input = new fgui.GTextInput();
+  fields(19, input.element, 'InputTextField', inputPromptFields);
+  input.dispose();
   const image = new fgui.GImage();
   fields(12, image.element, 'Image', nineSliceFields);
   image.dispose();
@@ -54,4 +68,5 @@ function checkFields(): void {
   for (const [member, name] of shrinkAssigned) assigned(8, fgui.TextField.prototype, 'TextField', member, name);
   for (const [member, name] of transitionAssigned) assigned(10, fgui.Transition.prototype, 'Transition', member, name);
   for (const [member, name] of touchableOpaqueAssigned) assigned(14, fgui.UIElement.prototype, 'UIElement', member, name);
+  for (const [member, name] of flipAssigned) assigned(18, fgui.UIElement.prototype, 'UIElement', member, name);
 }

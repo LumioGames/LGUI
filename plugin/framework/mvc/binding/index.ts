@@ -49,8 +49,8 @@ type Table = Record<string, Record<string, unknown> | undefined>;
 const displayWords = ['text', 'visible', 'enabled', 'icon', 'progress', 'redDot', 'value', 'playing'];
 const listWords = ['items', 'item', 'key', 'selected', 'select'];
 const actionWords = ['click', 'doubleClick', 'hold', 'drag', 'swipe', 'pinch', 'wheel', 'hover'];
-// 用户改了控件的值时调用：输入框的 input、滑动条的 change（下拉框、列表、树的 select 在 listWords 里）。
-const valueWords = ['input', 'change'];
+// 用户改了控件的值或焦点时调用：输入框的 input / focus / blur、滑动条的 change（下拉框、列表、树的 select 在 listWords 里）。
+const valueWords = ['input', 'focus', 'blur', 'change'];
 const modifierWords = ['lockWhilePending', 'visibleOn', 'placeholder', 'roll', 'tick'];
 const controllerWords = ['page', 'change'];
 const dragWords = ['dragData', 'dragIcon', 'drop'];
@@ -237,7 +237,13 @@ function bindObject(component: UIComponent, key: string, target: UIObject, bindi
       watch<{lit: boolean; count: number}>(pick(redDots, () => redDotState(path), s => s), {...ctx, scope: following}, s => {
         (dot as UIObject).visible = s.lit;
         const count = (dot as UIComponent).child?.('count') as UIText | null;
-        if (count && 'text' in count) count.text = s.count > 0 ? String(s.count) : '';
+        if (count && 'text' in count) count.text = s.count > 99 ? '99+' : s.count > 0 ? String(s.count) : '';
+        // 可选的 mode 控制器（页名 dot / count）：有就按是否带数字自动切外观，没有就不碰（#20）。
+        const mode = (dot as UIComponent).controller?.('mode');
+        if (mode) {
+          const page = s.count > 0 ? 'count' : 'dot';
+          if (mode.pages.includes(page)) mode.selectedPage = page;
+        }
       });
     });
   }
@@ -270,6 +276,8 @@ function bindObject(component: UIComponent, key: string, target: UIObject, bindi
     if (action === binding.click) clickSound(target);
     const result = asActor(ctx.owner, () => (action as (...a: unknown[]) => unknown)(...args));
     if (lock && result instanceof Promise) {
+      // 动作第一步可能同步关掉自己所在的界面（#14）：已经关掉就不再触碰已销毁的控件。
+      if (ctx.scope.isClosed) return result;
       pending = true;
       applyEnabled();
       // 结束时界面可能已经关了（组件已销毁）：绑定还在才改控件。动作照常跑完；失败时错误沿着 Promise 照常报出来，不在这里吞掉。
@@ -291,6 +299,14 @@ function bindObject(component: UIComponent, key: string, target: UIObject, bindi
       if (result instanceof Promise) void result.finally(writeBack);
       else writeBack();
     }));
+  }
+  if (binding.focus) {
+    if (!('promptText' in target)) fail('LGUI-RT-063', `${ctx.where} 的 ${key} 不能绑定 focus（它不是输入框）。`, '换成输入框（inputtext），或者去掉 focus。');
+    ctx.scope.add((target as UIInput).onFocus(() => run(binding.focus)));
+  }
+  if (binding.blur) {
+    if (!('promptText' in target)) fail('LGUI-RT-063', `${ctx.where} 的 ${key} 不能绑定 blur（它不是输入框）。`, '换成输入框（inputtext），或者去掉 blur。');
+    ctx.scope.add((target as UIInput).onBlur(() => run(binding.blur)));
   }
   if (binding.change) {
     if (!('min' in target)) fail('LGUI-RT-063', `${ctx.where} 的 ${key} 不能绑定 change（只有控制器和滑动条能用）。`, '控制器切页、滑动条改值时用 change；按钮用 click。');

@@ -164,3 +164,131 @@ test('补丁装不上（上游少了要挂的方法）：报 LGUI-RT-230；再�
     await browser.close();
   }
 });
+
+test('#10a/b/c、#13、#20：文字描边与阴影透明度、混合模式、椭圆放大保持圆形、opaque 父层穿过 opaque=false 子组件恢复可点、按钮 disabled 页不加灰阶', async t => {
+  const browser = await launchBrowser();
+  if (!browser) { t.skip('未找到 Chrome 或 Edge'); return; }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lgui-dom-extra-'));
+  const pkg = path.join(root, 'ui/assets/Extra');
+  fs.mkdirSync(pkg, {recursive: true});
+  fs.writeFileSync(path.join(root, 'ui/UI.fairy'), xml('<projectDescription id="domext01" type="Layabox" version="3.0"/>'));
+  await sharp()({create: {width: 16, height: 16, channels: 4, background: {r: 255, g: 255, b: 255, alpha: 1}}}).png().toFile(path.join(pkg, 'white.png'));
+  fs.writeFileSync(path.join(pkg, 'package.xml'), xml(`<packageDescription id="extr0001"><resources>
+    <image id="wht00001" name="white.png" path="/" exported="true"/>
+    <component id="btn00001" name="Btn.xml" path="/"/>
+    <component id="dis00001" name="DisBtn.xml" path="/"/>
+    <component id="frm00001" name="Frame.xml" path="/"/>
+    <component id="main0001" name="Main.xml" path="/" exported="true"/>
+  </resources></packageDescription>`));
+  fs.writeFileSync(path.join(pkg, 'Btn.xml'), xml(`<component size="100,40" extention="Button">
+    <controller name="button" pages="0,up,1,down" selected="0"/>
+    <displayList><graph id="n0" name="bg" xy="0,0" size="100,40" type="rect" fillColor="#3366ff"/></displayList>
+    <Button/>
+  </component>`));
+  fs.writeFileSync(path.join(pkg, 'DisBtn.xml'), xml(`<component size="100,40" extention="Button">
+    <controller name="button" pages="0,up,1,down,2,disabled" selected="0"/>
+    <displayList><graph id="n0" name="bg" xy="0,0" size="100,40" type="rect" fillColor="#3366ff"/></displayList>
+    <Button/>
+  </component>`));
+  fs.writeFileSync(path.join(pkg, 'Frame.xml'), xml(`<component size="200,120" opaque="false">
+    <displayList>
+      <component id="n0" name="ok" src="btn00001" xy="10,10" size="100,40"/>
+      <component id="n1" name="off" src="btn00001" xy="10,60" size="100,40" touchable="false"/>
+    </displayList>
+  </component>`));
+  fs.writeFileSync(path.join(pkg, 'Main.xml'), xml(`<component size="600,400">
+    <displayList>
+      <text id="n0" name="alphaTxt" xy="0,0" size="200,40" fontSize="24" color="#ffffff" strokeColor="#80ff0000" strokeSize="2" shadowColor="#400000ff" shadowOffset="2,2" text="半透"/>
+      <image id="n1" name="blendScreen" src="wht00001" xy="0,50" size="40,40" blend="screen"/>
+      <image id="n2" name="blendAdd" src="wht00001" xy="50,50" size="40,40" blend="add"/>
+      <image id="n3" name="blendMul" src="wht00001" xy="100,50" size="40,40" blend="multiply"/>
+      <graph id="n4" name="circle" xy="0,110" size="20,20" type="ellipse" lineSize="0" fillColor="#ff0000"/>
+      <component id="n5" name="popupRoot" src="frm00001" xy="200,0" size="200,120"/>
+      <component id="n6" name="disBtn" src="dis00001" xy="200,140" size="100,40"/>
+      <inputtext id="n7" name="promptInput" xy="0,250" size="220,40" fontSize="20" color="#111111" prompt="[color=#33aa66]请输入昵称[/color]" text=""/>
+    </displayList>
+  </component>`));
+  await generateWeb(path.join(root, 'ui/UI.fairy'), path.join(root, 'web/ui'));
+  const buildPage = async (patched, tag) => {
+    const entry = path.join(root, `entry-${tag}.ts`);
+    fs.writeFileSync(entry, `import * as fgui from ${JSON.stringify(path.join(h5, 'vendor/fairygui.module.js'))};
+      import {installFairyGuiPatches} from ${JSON.stringify(path.join(h5, 'fairygui-patches/index.ts'))};
+      (async () => {
+        if (${patched}) {
+          installFairyGuiPatches();
+          await (fgui.UIPackage as any).loadImageManifest('/ui/manifest.json');
+        }
+        const pkg = await fgui.UIPackage.loadPackage('/ui/Extra');
+        if (!${patched}) for (const item of (pkg as any)._items) if (item.type === 0) item.file = '/ui/Extra/' + item.id + '.png';
+        const view = fgui.UIPackage.createObject('Extra', 'Main') as any;
+        // 构造 opaque=true -> opaque=false(frame) -> ok 按钮三层结构，验证 #13
+        const wrap = new fgui.GComponent();
+        wrap.opaque = true;
+        wrap.setSize(200, 120);
+        const frame = fgui.UIPackage.createObject('Extra', 'Frame') as any;
+        wrap.addChild(frame);
+        view.addChild(wrap);
+        fgui.GRoot.inst.addChild(view);
+        Object.assign(window, {fgui, view, wrap, frame, ready: true});
+      })().catch(error => { (window as any).failure = String(error); });`);
+    await esbuild().build({entryPoints: [entry], bundle: true, format: 'esm', target: 'es2020', outfile: path.join(root, `web/app-${tag}.js`), logLevel: 'silent'});
+    fs.writeFileSync(path.join(root, `web/${tag}.html`), `<!doctype html><meta charset="utf-8"><body><script type="module" src="/app-${tag}.js"></script>`);
+  };
+  await buildPage(false, 'before');
+  await buildPage(true, 'after');
+  const server = await serve({'/': path.join(root, 'web')});
+  try {
+    const inspect = async tag => {
+      const page = await browser.newPage();
+      await page.goto(`${server.url}/${tag}.html`);
+      await page.waitForFunction(() => window.ready || window.failure);
+      assert.equal(await page.evaluate(() => window.failure ?? null), null);
+      const data = await page.evaluate(() => {
+        const v = window.view;
+        const span = v.getChild('alphaTxt').element.querySelector('span.fgui-text');
+        const ts = getComputedStyle(span);
+        const blends = ['blendScreen', 'blendAdd', 'blendMul'].map(n => getComputedStyle(v.getChild(n).element).mixBlendMode);
+        const circle = v.getChild('circle');
+        circle.setSize(120, 120);
+        const circleRadius = circle.element.style.borderRadius;
+        const ok = window.frame.getChild('ok');
+        const off = window.frame.getChild('off');
+        const peBefore = getComputedStyle(ok.element).pointerEvents;
+        window.wrap.touchable = false;
+        const peDisabled = getComputedStyle(ok.element).pointerEvents;
+        window.wrap.touchable = true;
+        const peRestored = getComputedStyle(ok.element).pointerEvents;
+        const peOff = getComputedStyle(off.element).pointerEvents;
+        const dis = v.getChild('disBtn');
+        dis.enabled = false;
+        const disState = {page: dis.getController('button').selectedPage, filter: getComputedStyle(dis.element).filter};
+        const pInput = v.getChild('promptInput').element.htmlInput;
+        const prompt = {placeholder: pInput.placeholder, varColor: pInput.style.getPropertyValue('--lgui-prompt-color'), placeholderColor: getComputedStyle(pInput, '::placeholder').color};
+        return {strokeColor: ts.webkitTextStrokeColor, textShadow: ts.textShadow, blends, circleRadius, peBefore, peDisabled, peRestored, peOff, disState, prompt};
+      });
+      await page.close();
+      return data;
+    };
+
+    // 复现：不装补丁时四处问题都存在
+    const before = await inspect('before');
+    assert.equal(before.strokeColor, 'rgb(255, 0, 0)', '没修时描边透明度丢失');
+    assert.deepEqual(before.blends, ['normal', 'normal', 'normal'], '没修时混合模式未应用');
+    assert.equal(before.circleRadius, '20px', '没修时椭圆按初始尺寸算圆角');
+
+    // 验证修好后全部正确
+    const after = await inspect('after');
+    assert.match(after.strokeColor, /^rgba\(255, 0, 0, 0\.5\d*\)$/, `描边保留透明度：${after.strokeColor}`);
+    assert.match(after.textShadow, /^rgba\(0, 0, 255, 0\.25\d*\)/, `阴影保留透明度：${after.textShadow}`);
+    assert.deepEqual(after.blends, ['screen', 'plus-lighter', 'multiply'], 'screen / add / multiply 混合模式生效');
+    assert.equal(after.circleRadius, '50%', '椭圆用 50% 圆角，放大后保持圆形');
+    assert.deepEqual([after.peBefore, after.peDisabled, after.peRestored, after.peOff], ['auto', 'none', 'auto', 'none'], 'opaque=true 父层恢复 touchable 后穿过 opaque=false 子组件恢复按钮可点，原本 touchable=false 的保持不可点');
+    assert.deepEqual(after.disState, {page: 'disabled', filter: 'none'}, '#20：按钮有 disabled 页时 enabled=false 切到 disabled 页且不加灰阶滤镜');
+    assert.deepEqual(after.prompt, {placeholder: '请输入昵称', varColor: '#33aa66', placeholderColor: 'rgb(51, 170, 102)'}, '#20 补丁 19：输入框 prompt UBB [color=#…] 生效');
+    assert.equal(before.prompt.varColor, '', '没修时 prompt 颜色被剥离');
+  } finally {
+    await server.close();
+    await browser.close();
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});

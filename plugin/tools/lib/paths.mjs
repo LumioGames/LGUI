@@ -16,12 +16,19 @@ export const buildDir = (root, command) => path.join(root, '.lgui', 'build', com
 
 /**
  * 写几条命令共用的生成目录（.lgui/build/types/、headless/、i18n/）：files 是 文件名 → 内容。
- * 只写这些文件、删掉目录里多余的，不先把整个目录删掉再建——别的命令同时在写这个目录时，整个删会报 ENOTEMPTY。
+ * 每个文件先写临时文件再原子 rename 覆盖，再删掉多余旧文件——别的命令同时在读或写这个目录时，不会读到半截文件，也不会因整目录删除报 ENOTEMPTY。
  */
 export function writeDir(dir, files) {
   fs.mkdirSync(dir, {recursive: true});
-  for (const [name, content] of files) fs.writeFileSync(path.join(dir, name), content);
-  for (const name of fs.readdirSync(dir)) if (!files.has(name)) fs.rmSync(path.join(dir, name), {recursive: true, force: true});
+  const tag = `${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
+  for (const [name, content] of files) {
+    const tmp = path.join(dir, `.tmp-${tag}-${name}`);
+    fs.writeFileSync(tmp, content);
+    fs.renameSync(tmp, path.join(dir, name));
+  }
+  for (const name of fs.readdirSync(dir)) {
+    if (!files.has(name) && !name.startsWith('.tmp-')) fs.rmSync(path.join(dir, name), {recursive: true, force: true});
+  }
   return [...files.keys()].map(name => path.join(dir, name));
 }
 

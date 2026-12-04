@@ -7,7 +7,7 @@ import type {
   UILabel, UISlider, UIComboBox, UIMovieClip, UITree, UITreeNode, WheelInput, TweenProp, TransitionTouch
 } from '../../core/index';
 import {LgRuntimeError, hasIcon, isIconUrl, missingIconError, reportIconFault} from '../../core/index';
-import type {ChildDescriptor, ComponentDescriptor, GearsDescriptor, LayoutDescriptor, PropGear} from './descriptor';
+import type {ChildDescriptor, ComponentDescriptor, ControllerActionDescriptor, GearsDescriptor, LayoutDescriptor, PropGear} from './descriptor';
 
 // 一组回调。
 export class Handlers<T> {
@@ -232,7 +232,11 @@ class HeadlessInput extends HeadlessText implements UIInput {
   /** 最多能输入几个字（UTF-16 长度，和浏览器的 maxlength 一样），0 是不限。只限制打字，代码写 text 不截断（和浏览器一样）。 */
   maxLength = 0;
   readonly changes = new Handlers<string>();
+  readonly focuses = new Handlers<void>();
+  readonly blurs = new Handlers<void>();
   onChange(handler: (text: string) => void): Unsubscribe { return this.changes.add(handler); }
+  onFocus(handler: () => void): Unsubscribe { return this.focuses.add(handler); }
+  onBlur(handler: () => void): Unsubscribe { return this.blurs.add(handler); }
 }
 
 // 和 FairyGUI 一样：按钮、标签、下拉框的文字显示在名为 title 的子控件里（文字控件写 text，标签、按钮写 title）；没有这个子控件就不显示。
@@ -393,6 +397,23 @@ class HeadlessButton extends HeadlessComponent implements UIButton {
     if (t.unknownProps.text) this.unknownProps.text = `title 子控件上的${t.unknownProps.text}`;
     else this.label = displayText(t);
   }
+  // 和 FairyGUI 一样：button 控制器有 disabled 页时，enabled=false 切到 disabled（或 selectedDisabled）页，恢复时切回 up / down。
+  get enabled(): boolean { return super.enabled; }
+  set enabled(value: boolean) {
+    super.enabled = value;
+    this.syncDisabledState();
+  }
+  private syncDisabledState(): void {
+    const controller = this.controllers.get('button');
+    if (!controller || !controller.pages.includes('disabled')) return;
+    if (!super.enabled) {
+      controller.selectedPage = this.isSelected && controller.pages.includes('selectedDisabled') ? 'selectedDisabled' : 'disabled';
+    } else if (this.isSelected && controller.pages.includes('down')) {
+      controller.selectedPage = 'down';
+    } else if (controller.pages.includes('up')) {
+      controller.selectedPage = 'up';
+    }
+  }
   private isSelected = false;
   // 和 FairyGUI 一样：Common 模式不保持选中；Check、Radio 选中时 button 控制器到 down 页，取消时回到 up 页。
   get selected(): boolean { return this.isSelected; }
@@ -400,7 +421,13 @@ class HeadlessButton extends HeadlessComponent implements UIButton {
     if (this.mode === 'Common') return;
     this.isSelected = value;
     const controller = this.controllers.get('button');
-    if (controller && controller.pages.includes('down') && controller.pages.includes('up')) controller.selectedPage = value ? 'down' : 'up';
+    if (controller) {
+      if (!super.enabled && controller.pages.includes('disabled')) {
+        controller.selectedPage = value && controller.pages.includes('selectedDisabled') ? 'selectedDisabled' : 'disabled';
+      } else if (controller.pages.includes('down') && controller.pages.includes('up')) {
+        controller.selectedPage = value ? 'down' : 'up';
+      }
+    }
     if (this.selectedImage) {
       const ic = iconChild(this);
       if (ic) setDisplayIcon(ic, value ? this.selectedImage : this.image);
@@ -620,13 +647,45 @@ class HeadlessGraph extends HeadlessObject implements UIGraph {
 export class HeadlessController implements UIController {
   readonly changes = new Handlers<string>();
   private page: string;
+  private changing = false;
+  owner: HeadlessComponent | null = null;
+  actions: readonly ControllerActionDescriptor[] = [];
   constructor(readonly name: string, readonly pages: readonly string[], selected: string | null) { this.page = selected ?? pages[0] ?? ''; }
   get selectedPage(): string { return this.page; }
   set selectedPage(value: string) {
     if (!this.pages.includes(value)) throw new LgRuntimeError('LGUI-RT-022', `控制器 ${this.name} 没有页 ${value}。`, `能用的页：${this.pages.join('、')}。`);
     if (value === this.page) return;
-    this.page = value;
-    this.changes.emit(value);
+    const prev = this.page;
+    this.changing = true;
+    try {
+      this.page = value;
+      this.changes.emit(value);
+      this.runActions(prev);
+    } finally {
+      this.changing = false;
+    }
+  }
+  /** 内部用：执行匹配当前切换的 change_page 动作（和 FairyGUI 的 ChangePageAction 一致，changing 防互相触发死循环）。 */
+  runActions(prev: string | null): void {
+    const owner = this.owner;
+    if (!owner || !this.actions.length) return;
+    const index = this.pages.indexOf(this.page);
+    for (const action of this.actions) {
+      if (action.from?.length && (prev === null || !action.from.includes(prev))) continue;
+      if (action.to?.length && !action.to.includes(this.page)) continue;
+      const gcom = action.target ? owner.child(action.target) : owner;
+      if (!(gcom instanceof HeadlessComponent)) continue;
+      const cc = gcom.controllers.get(action.controller);
+      if (!cc || cc === this || cc.changing) continue;
+      if (action.targetPage === '~1') {
+        if (index >= 0 && index < cc.pages.length) cc.selectedPage = cc.pages[index];
+      } else if (action.targetPage === '~2') {
+        const next = cc.pages.includes(this.page) ? this.page : cc.pages[0];
+        if (next !== undefined) cc.selectedPage = next;
+      } else if (cc.pages.includes(action.targetPage)) {
+        cc.selectedPage = action.targetPage;
+      }
+    }
   }
   onChange(handler: (page: string) => void): Unsubscribe { return this.changes.add(handler); }
 }
@@ -689,6 +748,46 @@ export interface Translate {
   translation: Record<string, string>;
 }
 
+/** 组件实例上覆写的属性（<property target="…" propertyId="…" value="…"/>），按 FairyGUI ObjectPropID 写入目标控件。 */
+function applyProperty(component: HeadlessComponent, prop: {target: string; propertyId: number; value: string}, ownerKey: string | null, tr: Translate | undefined): void {
+  const obj = component.child(prop.target);
+  if (!(obj instanceof HeadlessObject)) return;
+  const translated = prop.propertyId === 0 && ownerKey && tr ? tr.translation[`${ownerKey}-cp-${prop.target}`] : undefined;
+  const value = translated ?? prop.value;
+  switch (prop.propertyId) {
+    case 0: setDisplayText(obj, value); break;
+    case 1: setDisplayIcon(obj, value); break;
+    case 2:
+      if (obj instanceof HeadlessText || obj instanceof HeadlessGraph) obj.color = value;
+      else if (obj instanceof HeadlessImage || obj instanceof HeadlessLoader || obj instanceof HeadlessMovieClip) obj.tint = value;
+      else if (obj instanceof HeadlessButton || obj instanceof HeadlessLabel) {
+        const t = titleChild(obj);
+        if (t instanceof HeadlessText) t.color = value;
+      }
+      break;
+    case 4: if (obj instanceof HeadlessMovieClip) obj.playing = value === 'true'; break;
+    case 5: if (obj instanceof HeadlessMovieClip) obj.frame = Number(value) || 0; break;
+    case 8: {
+      const size = Number(value);
+      if (!Number.isFinite(size)) break;
+      if (obj instanceof HeadlessText) obj.fontSize = size;
+      else if (obj instanceof HeadlessButton || obj instanceof HeadlessLabel) {
+        const t = titleChild(obj);
+        if (t instanceof HeadlessText) t.fontSize = size;
+      }
+      break;
+    }
+    case 9: if (obj instanceof HeadlessButton) obj.selected = value === 'true'; break;
+  }
+}
+
+/** 组件实例上的控制器页和属性覆写（在子组件自身建好后、按钮/标签实例属性之前执行，和 FairyGUI 的 GComponent.setup_afterAdd 一致）。 */
+interface InstanceOverrides {
+  controllers?: {name: string; page: string}[];
+  properties?: {target: string; propertyId: number; value: string}[];
+  ownerKey?: string | null;
+}
+
 function buildChild(child: ChildDescriptor, lookup: Lookup, owner: string | undefined, tr: Translate | undefined): HeadlessObject {
   // 按当前语言的翻译改写固定文字（FairyGUI 在创建组件时做同样的事）。
   const key = owner && child.elementId ? `${owner}-${child.elementId}` : null;
@@ -711,7 +810,8 @@ function buildChild(child: ChildDescriptor, lookup: Lookup, owner: string | unde
     case 'movieclip': { const m = new HeadlessMovieClip(child.name, 'movieclip'); m.playing = p.playing ?? true; m.frame = p.frame ?? 0; object = m; break; }
     default: {
       if (!child.ref) throw new LgRuntimeError('LGUI-RT-031', `子组件 ${child.name} 引用的组件不存在。`, '在 ui/ 里修好这个子组件的引用，再重新生成。');
-      object = buildComponent(lookup(child.ref), lookup, child.name, child.kind, p, tr);
+      const overrides: InstanceOverrides | undefined = (child.controllers || child.properties) ? {controllers: child.controllers, properties: child.properties, ownerKey: key} : undefined;
+      object = buildComponent(lookup(child.ref), lookup, child.name, child.kind, p, tr, overrides);
     }
   }
   object.visible = p.visible;
@@ -785,7 +885,7 @@ function applyGears(target: {gearVisible: boolean}, gears: GearsDescriptor | und
 }
 
 /** 按描述建一个组件（连同全部子控件和子组件）。 */
-export function buildComponent(descriptor: ComponentDescriptor, lookup: Lookup, name = descriptor.name, kind: UIKind = 'component', props?: ChildDescriptor['props'], tr?: Translate): HeadlessComponent {
+export function buildComponent(descriptor: ComponentDescriptor, lookup: Lookup, name = descriptor.name, kind: UIKind = 'component', props?: ChildDescriptor['props'], tr?: Translate, overrides?: InstanceOverrides): HeadlessComponent {
   let component: HeadlessComponent;
   const extension = descriptor.extension;
   if (kind === 'button' || extension === 'Button') {
@@ -817,8 +917,12 @@ export function buildComponent(descriptor: ComponentDescriptor, lookup: Lookup, 
   }
   component.rect = {x: 0, y: 0, width: descriptor.size[0], height: descriptor.size[1]};
   if (descriptor.pivot) component.pivot = {x: descriptor.pivot[0], y: descriptor.pivot[1]};
-  for (const c of descriptor.controllers) component.controllers.set(c.name, new HeadlessController(c.name, c.pages, c.selected));
-  if (component instanceof HeadlessButton && props?.selected) component.selected = true;
+  for (const c of descriptor.controllers) {
+    const controller = new HeadlessController(c.name, c.pages, c.selected);
+    controller.owner = component;
+    controller.actions = c.actions ?? [];
+    component.controllers.set(c.name, controller);
+  }
   for (const t of descriptor.transitions) {
     const transition = new HeadlessTransition(t.name, t.ms, {autoPlay: t.autoPlay, times: t.times, delay: t.delay});
     transition.owner = component;
@@ -850,18 +954,29 @@ export function buildComponent(descriptor: ComponentDescriptor, lookup: Lookup, 
     markPropGears(object, child.gears, component);
     component.addChild(object);
   }
-  // 按钮、标签没写 title / icon 时显示 title / icon 子控件自己的初始值（和 FairyGUI 一样，子控件建好以后再写）；下拉框的项也在子控件建好以后再给（选中项的文字要写进 title）。
+  // 和 FairyGUI 的 GComponent.applyAllControllers() 一样：所有子控件建好之后跑一遍初始控制器的 change_page 动作。
+  for (const controller of component.controllers.values()) controller.runActions(null);
+  // 按钮、标签先记下 title / icon 子控件自己的初始值（constructExtension），再应用实例覆写（setup_afterAdd）。
+  if (component instanceof HeadlessButton) {
+    component.adoptTitle();
+    component.adoptIcon();
+  }
+  if (component instanceof HeadlessLabel) component.adoptIcon();
+  // 组件实例上的控制器初始页覆写（controller="face,4"）和实例属性覆写（<property .../>），和 GComponent.setup_afterAdd 顺序一致。
+  for (const ov of overrides?.controllers ?? []) {
+    const cc = component.controllers.get(ov.name);
+    if (cc && cc.pages.includes(ov.page)) cc.selectedPage = ov.page;
+  }
+  for (const prop of overrides?.properties ?? []) applyProperty(component, prop, overrides?.ownerKey ?? null, tr);
   if (component instanceof HeadlessButton) {
     if (props?.title !== undefined) component.title = props.title;
-    else component.adoptTitle();
     if (props?.icon !== undefined) component.icon = props.icon;
-    else component.adoptIcon();
     if (props?.selectedIcon !== undefined) component.selectedIcon = props.selectedIcon;
+    if (props?.selected) component.selected = true;
   }
   if (component instanceof HeadlessLabel) {
     if (props?.title !== undefined) component.title = props.title;
     if (props?.icon !== undefined) component.icon = props.icon;
-    else component.adoptIcon();
   }
   if (component instanceof HeadlessComboBox) { component.items = props?.items ?? []; component.selectedIndex = props?.selectedIndex ?? -1; }
   return component;

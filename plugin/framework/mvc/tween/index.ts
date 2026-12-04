@@ -91,7 +91,6 @@ function checkOwner(object: UIObject, key: Key, playing: readonly UITransition[]
   if (key === 'chars') { if (rolled.has(object)) throw owned(object, key, '绑定的 roll（每帧换字，露几个字没有意义）', where); return; }
   const gear = object.ownerOf(key as TweenProp);
   if (gear) throw owned(object, key, gear, where);
-  if ((key === 'scaleX' || key === 'scaleY') && 'downEffect' in object && (object as UIButton).downEffect.type === 'scale') throw owned(object, key, '按钮的 downEffect="scale"（按下、松开由框架补缩放）', where);
   if (key === 'color') {
     for (let o: UIObject | null = object; o; o = o.parent) if ('downEffect' in o && (o as UIButton).downEffect.type === 'dark') throw owned(object, key, `按钮 ${o.name} 的 downEffect="dark"（按下时改按钮里各控件的颜色）`, where);
   }

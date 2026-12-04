@@ -192,6 +192,10 @@ export interface TextBinding extends CommonBinding {
 export interface InputBinding extends TextBinding {
   /** 用户改了文字时调用（输入法还在选字时不调用），参数是新文字。 */
   input?: Action<[string]>;
+  /** 获得焦点时调用。 */
+  focus?: Action;
+  /** 失去焦点时调用。 */
+  blur?: Action;
 }
 
 /** 标签（扩展类型 Label）。 */

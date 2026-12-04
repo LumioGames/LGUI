@@ -89,6 +89,24 @@ export interface ChildDescriptor {
   gears?: GearsDescriptor;
   /** 位置和尺寸由谁决定。 */
   layout?: LayoutDescriptor;
+  /** 组件实例上覆写的控制器初始页（controller="face,4,size,2"）。 */
+  controllers?: {name: string; page: string}[];
+  /** 组件实例上覆写的子控件属性（<property target="okButton" propertyId="0" value="…"/>）。 */
+  properties?: {target: string; propertyId: number; value: string}[];
+}
+
+/** 控制器上的 change_page 动作（页 ID 已换成页名；~1 按下标同步，~2 按同名页同步）。 */
+export interface ControllerActionDescriptor {
+  /** 从哪些页切走时触发（省略表示任意页）。 */
+  from?: string[];
+  /** 切到哪些页时触发（省略表示任意页）。 */
+  to?: string[];
+  /** 目标子组件名，null 表示组件自己。 */
+  target: string | null;
+  /** 目标控制器名。 */
+  controller: string;
+  /** 目标页名，或 '~1' / '~2'。 */
+  targetPage: string;
 }
 
 /** 一个组件。 */
@@ -116,7 +134,7 @@ export interface ComponentDescriptor {
   /** [宽, 高]。 */
   size: [number, number];
   /** 控制器。 */
-  controllers: {name: string; pages: string[]; selected: string | null}[];
+  controllers: {name: string; pages: string[]; selected: string | null; actions?: ControllerActionDescriptor[]}[];
   /** 动效：名字、放一遍要多少毫秒（-1 是永远放不完）、自动播放、播放次数、自动播放前等多久（毫秒）；每一项改哪个控件（控件名，组件自己是 null）的哪一类属性。 */
   transitions: {name: string; ms: number; autoPlay: boolean; times: number; delay: number; items?: {target: string | null; what: TransitionTouch}[]}[];
   /** 组。 */

@@ -449,7 +449,6 @@ test('一个属性一个主人（LGUI-RT-282）：齿轮、按钮的 downEffect�
     const view = await t.open(MainView);
     const owned = (run, by) => assert.throws(run, e => e.code === 'LGUI-RT-282' && by.test(e.message), by);
     owned(() => view.tween(view.ui.geared, {scale: 1.2}, {duration: 100}), /gearSize/);
-    owned(() => view.tween(view.ui.claim, {scale: 1.2}, {duration: 100}), /downEffect="scale"/); // 先查主人，再查轴心
     owned(() => view.tween(view.ui['dark.title'], {color: '#ff0000'}, {duration: 100}), /downEffect="dark"/);
     owned(() => view.tween(view.ui.bar, {progress: 50}, {duration: 100}), /progress/);
     hero.set({...hero.get(), blink: true});
@@ -459,6 +458,29 @@ test('一个属性一个主人（LGUI-RT-282）：齿轮、按钮的 downEffect�
     assert.throws(() => hero.set({...hero.get(), blink: true}), e => e.code === 'LGUI-RT-282', '绑定开始放动效时反过来查');
     view.stopTweens();
     assert.equal(t.finish(false), null, '故意写错的都记了 error 日志：只收尾，不再查日志');
+  } finally { teardown(); }
+});
+
+test('#19：downEffect="scale" 的按钮可以做缩放补间，按压缩放与补间缩放乘算叠加', async () => {
+  const {View, t, P} = await setup();
+  try {
+    class MainView extends View { static component = P; static layer = 'page'; }
+    const view = await t.open(MainView);
+    // claim 是 downEffect="scale"（0.8），设轴心到中心后做翻卡式 scaleX 补间，期间点击按压两套缩放相乘
+    const claim = view.ui.claim;
+    claim.pivot = {x: 0.5, y: 0.5};
+    const p = view.tween(claim, {scaleX: 0.5}, {duration: 100, ease: 'Linear'});
+    await t.advance(100);
+    await p;
+    assert.equal(t.look(`${P}.claim`).scaleX, 0.5);
+    await t.click(`${P}.claim`);
+    const released = t.look(`${P}.claim`);
+    assert.ok(released.scaleX < 0.5 && released.scaleX >= 0.39, `补间 0.5 × 按下 0.8 ≈ 0.4，实际 ${released.scaleX}`);
+    assert.ok(released.scaleY < 1 && released.scaleY >= 0.79, `scaleY 按下 ≈ 0.8，实际 ${released.scaleY}`);
+    await t.advance(120);
+    assert.ok(Math.abs(t.look(`${P}.claim`).scaleX - 0.5) < 1e-6, '松开弹回后回到补间后的 0.5');
+    assert.ok(Math.abs(t.look(`${P}.claim`).scaleY - 1) < 1e-6);
+    t.end();
   } finally { teardown(); }
 });
 

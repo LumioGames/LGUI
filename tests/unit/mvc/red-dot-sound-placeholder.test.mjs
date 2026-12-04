@@ -21,6 +21,20 @@ test('红点：设 bag.newItem = 3 → bag 显示 3；设 false → 两个都熄
   assert.deepEqual([lgui.redDot.get('bag'), dot.visible, dot.child('count').text], [true, true, ''], '只剩一个只亮不带数字的');
   lgui.redDot.set('bag.equip', false);
   assert.deepEqual([lgui.redDot.get('bag'), lgui.redDot.get('bag.newItem'), dot.visible], [false, false, false]);
+  // #20：超过 99 显示 99+；有可选的 mode 控制器（dot / count）时自动切换外观页
+  lgui.redDot.set('bag.mail', 99);
+  assert.equal(dot.child('count').text, '99');
+  lgui.redDot.set('bag.mail', 120);
+  assert.equal(dot.child('count').text, '99+');
+  const fakeCtrl = {pages: ['dot', 'count'], selectedPage: 'dot'};
+  const origCtrl = dot.controller.bind(dot);
+  dot.controller = name => name === 'mode' ? fakeCtrl : origCtrl(name);
+  lgui.redDot.set('bag.mail', 5);
+  assert.equal(fakeCtrl.selectedPage, 'count');
+  lgui.redDot.set('bag.mail', false);
+  lgui.redDot.set('bag.equip', true);
+  assert.equal(fakeCtrl.selectedPage, 'dot');
+  lgui.redDot.set('bag.equip', false);
   assert.throws(() => lgui.redDot.set('bag..x', true), e => e.code === 'LGUI-RT-120');
 });
 

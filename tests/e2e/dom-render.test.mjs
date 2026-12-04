@@ -490,3 +490,236 @@ test('补丁 12：九宫格在分数缩放下没有细线（不透明的面板�
     await closeAll(browser);
   }
 });
+
+test('#7、#8、#10d：AI 近不透明图、外缘抗锯齿与 3-slice 走 9 块无细线；半透明并发解码回退 border-image 不空白；按下缩放到 0.95/0.8 无细线', async t => {
+  const browser = await launchBrowser();
+  if (!browser) { t.skip('未找到 Chrome 或 Edge'); return; }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lgui-nine-extra-'));
+  const pkg = path.join(root, 'ui/assets/Test');
+  fs.mkdirSync(pkg, {recursive: true});
+  fs.writeFileSync(path.join(root, 'ui/UI.fairy'), xml('<projectDescription id="nineext" type="Layabox" version="3.0"/>'));
+  const makePng = async (name, w, h, pixel) => {
+    const raw = Buffer.alloc(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw.set(pixel(x, y), (y * w + x) * 4);
+    await sharp()(raw, {raw: {width: w, height: h, channels: 4}}).png().toFile(path.join(pkg, name + '.png'));
+  };
+  // 1. AI 近不透明 + 四角/外缘 3px 抗锯齿的九宫格面板（模拟 Common/panel.png）
+  await makePng('aiPanel', 120, 120, (x, y) => {
+    const edge = Math.min(x, y, 119 - x, 119 - y);
+    if (edge === 0) return [240, 220, 180, 0];
+    if (edge === 1) return [240, 220, 180, 95];
+    if (edge === 2) return [240, 220, 180, 220];
+    return [240, 220, 180, 248];
+  });
+  // 2. 3-slice 胶囊按钮（T=0, B=h，主体 alpha=248，上下外缘抗锯齿 + 底部投影，模拟 Common/btnGreenLg.png）
+  await makePng('pillBtn', 160, 80, (x, y) => {
+    if (y <= 1 || y >= 78) return [50, 180, 90, 0];
+    if (y === 2) return [50, 180, 90, 110];
+    if (y === 77) return [30, 100, 50, 40];
+    if (y === 76) return [30, 100, 50, 140];
+    return [50, 180, 90, 248];
+  });
+  // 3. 真正半透明的面板（interior alpha=180，应保持 border-image，且同图多实例并发 refresh 不能变空白 #8）
+  await makePng('glass', 96, 96, () => [20, 80, 140, 180]);
+  fs.writeFileSync(path.join(pkg, 'package.xml'), xml(`<packageDescription id="test0001"><resources>
+    <component id="main0001" name="Main.xml" path="/" exported="true"/>
+    <image id="img00001" name="aiPanel.png" path="/" exported="true" scale="9grid" scale9grid="32,32,56,56"/>
+    <image id="img00002" name="pillBtn.png" path="/" exported="true" scale="9grid" scale9grid="40,0,80,80"/>
+    <image id="img00003" name="glass.png" path="/" exported="true" scale="9grid" scale9grid="24,24,48,48"/>
+  </resources></packageDescription>`));
+  fs.writeFileSync(path.join(pkg, 'Main.xml'), xml(`<component size="1080,1000"><displayList>
+    <image id="n0" name="aiPanel" src="img00001" xy="20,20" size="460,260"/>
+    <image id="n1" name="pillNormal" src="img00002" xy="20,310" size="420,80"/>
+    <image id="n2" name="pillPress95" src="img00002" xy="20,420" size="420,80"/>
+    <image id="n3" name="pillPress80" src="img00002" xy="20,530" size="420,80"/>
+    <image id="n4" name="glassA" src="img00003" xy="520,20" size="240,160"/>
+    <image id="n5" name="glassB" src="img00003" xy="520,220" size="240,160"/>
+  </displayList></component>`));
+  await generateWeb(path.join(root, 'ui/UI.fairy'), path.join(root, 'web/ui'));
+  const entry = path.join(root, 'entry.ts');
+  fs.writeFileSync(entry, `import {createH5Backend} from ${JSON.stringify(path.join(h5, 'index.ts'))};
+    (async () => {
+      // 拉长第一次 glass.png 解码，稳定触发 #8 的时序窗口：B 在 analyze Promise 未 resolve 前 refresh，随后在 B 的 rAF 之前 resolve 为 'border-image'
+      const origDecode = HTMLImageElement.prototype.decode;
+      let releaseGlass!: () => void;
+      const glassGate = new Promise<void>(r => { releaseGlass = r; });
+      let glassDecodeStarted!: () => void;
+      const onGlassStart = new Promise<void>(r => { glassDecodeStarted = r; });
+      let hooked = false;
+      HTMLImageElement.prototype.decode = function () {
+        if (!hooked && this.src.includes('img00003.png')) {
+          hooked = true;
+          glassDecodeStarted();
+          return origDecode.call(this).then(() => glassGate);
+        }
+        return origDecode.call(this);
+      };
+      const backend = createH5Backend();
+      await backend.init({projectName: 'nineext', defaultFont: null, uiBase: '/ui'});
+      await backend.loadPackage('Test');
+      backend.platform.screen.applyDesignSize({width: 1080, height: 1000});
+      const view = backend.create('Test', 'Main');
+      backend.root.addChild(view);
+      const native = (view as any).native;
+      // 模拟按钮按下缩放 0.95 与 0.8（#10d）
+      native.getChild('pillPress95').element.style.scale = '0.95';
+      native.getChild('pillPress80').element.style.scale = '0.8';
+      await onGlassStart;
+      // 此时 glassA 的 analyze 正在 pending：让 glassB 在同一帧再 refresh（取消上游 _timerID_1 并排自己的一帧），紧接着立刻放行解码
+      native.getChild('glassB').element.refresh();
+      releaseGlass();
+      Object.assign(window, {view: native, ready: true});
+    })().catch(error => { (window as any).failure = String(error); });`);
+  await esbuild().build({entryPoints: [entry], bundle: true, format: 'esm', target: 'es2020', outfile: path.join(root, 'web/app.js'), logLevel: 'silent'});
+  fs.writeFileSync(path.join(root, 'web/index.html'), '<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#111}</style><body><script type="module" src="/app.js"></script>');
+  const server = await serve({'/': path.join(root, 'web')});
+  try {
+    const context = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 3});
+    const page = await context.newPage();
+    await page.goto(server.url + '/index.html');
+    await page.waitForFunction(() => window.ready || window.failure, null, {timeout: 15000});
+    assert.equal(await page.evaluate(() => window.failure ?? null), null);
+    await page.evaluate(() => new Promise(r => { let n = 12; const step = () => (--n ? requestAnimationFrame(step) : r()); requestAnimationFrame(step); }));
+    const info = await page.evaluate(() => {
+      const check = name => {
+        const el = window.view.getChild(name).element;
+        const r = el.getBoundingClientRect();
+        return {pieces: el.querySelectorAll('[data-lgui-nine]').length, borderImage: getComputedStyle(el).borderImageSource !== 'none', x: r.x, y: r.y, w: r.width, h: r.height};
+      };
+      return {
+        aiPanel: check('aiPanel'), pillNormal: check('pillNormal'),
+        pillPress95: check('pillPress95'), pillPress80: check('pillPress80'),
+        glassA: check('glassA'), glassB: check('glassB')
+      };
+    });
+    // #7：AI 近不透明面板 + 外缘抗锯齿 + 3-slice 胶囊钮全部走 9 块；半透明玻璃走 border-image
+    assert.equal(info.aiPanel.pieces, 9, `AI 面板应走 9 块：${JSON.stringify(info.aiPanel)}`);
+    assert.equal(info.pillNormal.pieces, 9, `3-slice 按钮应走 9 块：${JSON.stringify(info.pillNormal)}`);
+    assert.equal(info.glassA.pieces, 0, '半透明面板保持 border-image');
+    assert.equal(info.glassA.borderImage, true, 'glassA 画出了 border-image');
+    // #8：并发 refresh 的 glassB 不能卡死成空白
+    assert.equal(info.glassB.borderImage, true, `glassB 在分析期间 refresh 后也必须画出 border-image：${JSON.stringify(info.glassB)}`);
+    // #10d：截屏检查 aiPanel、pillNormal、pillPress95、pillPress80 内部均无透底深色细线（背景是 #111，面板/按钮是亮色）
+    const {data, info: imgInfo} = await sharp()(await page.screenshot({fullPage: true})).raw().toBuffer({resolveWithObject: true});
+    const dpr = 3;
+    const lum = k => data[k] + data[k + 1] + data[k + 2];
+    for (const [name, box] of [['aiPanel', info.aiPanel], ['pillNormal', info.pillNormal], ['pillPress95', info.pillPress95], ['pillPress80', info.pillPress80]]) {
+      let seams = 0;
+      const x0 = Math.ceil(box.x * dpr) + 12, x1 = Math.floor((box.x + box.w) * dpr) - 12;
+      const y0 = Math.ceil(box.y * dpr) + 12, y1 = Math.floor((box.y + box.h) * dpr) - 12;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const k = (y * imgInfo.width + x) * imgInfo.channels, c = lum(k), step = imgInfo.channels, row = imgInfo.width * imgInfo.channels;
+        if ((c < lum(k - step) - 20 && c < lum(k + step) - 20) || (c < lum(k - row) - 20 && c < lum(k + row) - 20)) seams++;
+      }
+      assert.equal(seams, 0, `${name} 在分数缩放/按压下不应出现细缝（seams=${seams}）`);
+    }
+    await context.close();
+  } finally {
+    await server.close();
+    await browser.close();
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('#9 补丁 15：图片着色按 sRGB 相乘（#fdd23b 不再因 linearRGB 偏浅成 #fbe783）', async t => {
+  const browser = await launchBrowser();
+  if (!browser) { t.skip('未找到 Chrome 或 Edge'); return; }
+  const files = {'Main.xml': `<component size="200,200"><displayList>
+    <image id="n0" name="tinted" src="img00001" xy="20,20" size="80,80" color="#fdd23b"/>
+  </displayList></component>`};
+  const resources = `<component id="main0001" name="Main.xml" path="/" exported="true"/>
+    <image id="img00001" name="white.png" path="/" exported="true"/>`;
+  const images = {'white.png': [32, 32, [252, 252, 252]]};
+  const sampleCenter = async page => {
+    const {data, info} = await sharp()(await page.screenshot({clip: {x: 50, y: 50, width: 10, height: 10}})).raw().toBuffer({resolveWithObject: true});
+    const k = (5 * info.width + 5) * info.channels;
+    return [data[k], data[k + 1], data[k + 2]];
+  };
+  try {
+    // 复现：不装补丁，linearRGB 空间相乘导致蓝通道从 ~58 偏浅到 ~131
+    const before = await open(browser, {resources, files, images, patched: false});
+    const rgbBefore = await sampleCenter(before.page);
+    await before.close();
+    assert.ok(rgbBefore[2] > 110, `没修时偏浅（蓝通道应 > 110）：${JSON.stringify(rgbBefore)}`);
+
+    // 修后：sRGB 相乘，252 * [253,210,59]/255 ≈ [250, 208, 58]
+    const after = await open(browser, {resources, files, images, patched: true});
+    const rgbAfter = await sampleCenter(after.page);
+    assert.deepEqual(after.errors, []);
+    await after.close();
+    assert.ok(Math.abs(rgbAfter[0] - 250) <= 5 && Math.abs(rgbAfter[1] - 208) <= 5 && Math.abs(rgbAfter[2] - 58) <= 5, `修后应接近 #fdd23b（约 250,208,58），实际：${JSON.stringify(rgbAfter)}`);
+  } finally {
+    await closeAll(browser);
+  }
+});
+
+test('#11 补丁 18：翻转图片使用合法的 pivot transformOrigin，原地翻转后再绕 pivot 旋转/缩放', async t => {
+  const browser = await launchBrowser();
+  if (!browser) { t.skip('未找到 Chrome 或 Edge'); return; }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lgui-flip-'));
+  const pkg = path.join(root, 'ui/assets/Test');
+  fs.mkdirSync(pkg, {recursive: true});
+  fs.writeFileSync(path.join(root, 'ui/UI.fairy'), xml('<projectDescription id="fliptest" type="Layabox" version="3.0"/>'));
+  // 左半红 (255,0,0)，右半蓝 (0,0,255)
+  const raw = Buffer.alloc(100 * 60 * 4);
+  for (let y = 0; y < 60; y++) for (let x = 0; x < 100; x++) raw.set(x < 50 ? [255, 0, 0, 255] : [0, 0, 255, 255], (y * 100 + x) * 4);
+  await sharp()(raw, {raw: {width: 100, height: 60, channels: 4}}).png().toFile(path.join(pkg, 'lr.png'));
+  fs.writeFileSync(path.join(pkg, 'package.xml'), xml(`<packageDescription id="test0001"><resources>
+    <component id="main0001" name="Main.xml" path="/" exported="true"/>
+    <image id="lr000001" name="lr.png" path="/" exported="true"/>
+  </resources></packageDescription>`));
+  fs.writeFileSync(path.join(pkg, 'Main.xml'), xml(`<component size="500,400"><displayList>
+    <image id="n0" name="flipped" src="lr000001" xy="200,100" size="100,60" pivot="0.2,0.8" flip="hz" rotation="90"/>
+  </displayList></component>`));
+  await generateWeb(path.join(root, 'ui/UI.fairy'), path.join(root, 'web/ui'));
+  const runCase = async (patched, tag) => {
+    const entry = path.join(root, `entry-${tag}.ts`);
+    fs.writeFileSync(entry, `import * as fgui from ${JSON.stringify(path.join(h5, 'vendor/fairygui.module.js'))};
+      import {installFairyGuiPatches} from ${JSON.stringify(path.join(h5, 'fairygui-patches/index.ts'))};
+      (async () => {
+        if (${patched}) {
+          installFairyGuiPatches();
+          await (fgui.UIPackage as any).loadImageManifest('/ui/manifest.json');
+        }
+        const pkg = await fgui.UIPackage.loadPackage('/ui/Test');
+        if (!${patched}) for (const item of (pkg as any)._items) if (item.type === 0) item.file = '/ui/Test/' + item.id + '.png';
+        const view = fgui.UIPackage.createObject('Test', 'Main');
+        fgui.GRoot.inst.addChild(view);
+        document.body.style.margin = '0';
+        Object.assign(window, {fgui, view, ready: true});
+      })().catch(error => { (window as any).failure = String(error); });`);
+    await esbuild().build({entryPoints: [entry], bundle: true, format: 'esm', target: 'es2020', outfile: path.join(root, `web/app-${tag}.js`), logLevel: 'silent'});
+    fs.writeFileSync(path.join(root, `web/${tag}.html`), `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff}</style><body><script type="module" src="/app-${tag}.js"></script>`);
+  };
+  await runCase(false, 'before');
+  await runCase(true, 'after');
+  const server = await serve({'/': path.join(root, 'web')});
+  try {
+    const check = async tag => {
+      const page = await browser.newPage({viewport: {width: 500, height: 400}});
+      await page.goto(`${server.url}/${tag}.html`);
+      await page.waitForFunction(() => window.ready || window.failure);
+      assert.equal(await page.evaluate(() => window.failure ?? null), null);
+      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+      const origin = await page.evaluate(() => window.view.getChild('flipped').element.style.transformOrigin);
+      const {data, info} = await sharp()(await page.screenshot({clip: {x: 0, y: 0, width: 400, height: 300}})).raw().toBuffer({resolveWithObject: true});
+      const at = (x, y) => { const k = (y * info.width + x) * info.channels; return [data[k], data[k + 1], data[k + 2]]; };
+      await page.close();
+      return {origin, blueSpot: at(238, 153), redSpot: at(238, 203)};
+    };
+    // 复现：不装补丁时 "%50 %50" 是非法 CSS 被浏览器丢弃，且翻转后旋转方向和轴心位置都错
+    const before = await check('before');
+    assert.equal(before.origin, '', '没修时 "%50 %50" 被浏览器拒绝，inline transformOrigin 为空');
+    assert.equal(near(...before.redSpot, [255, 0, 0]), false, `没修时 (238,203) 不是红色：${JSON.stringify(before)}`);
+
+    // 修后：transformOrigin 合法为 "20% 80%"，原地水平翻转后绕 (220,148) 顺时针转 90° → (238,153) 为蓝、(238,203) 为红
+    const after = await check('after');
+    assert.equal(after.origin, '20% 80%');
+    assert.equal(near(...after.blueSpot, [0, 0, 255]), true, `修后 (238,153) 应为蓝色：${JSON.stringify(after)}`);
+    assert.equal(near(...after.redSpot, [255, 0, 0]), true, `修后 (238,203) 应为红色：${JSON.stringify(after)}`);
+  } finally {
+    await server.close();
+    await browser.close();
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});

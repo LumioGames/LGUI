@@ -8,7 +8,7 @@ import {soundProblem} from './ui-rules.mjs';
 const VIEW_STATICS = ['component', 'layer', 'fullScreen', 'params', 'result', 'inputMode', 'bothOrientations', 'music'];
 const LAYERS = ['hud', 'page', 'popup', 'modal', 'toast'];
 const DISPLAY = ['text', 'visible', 'enabled', 'icon', 'progress', 'page', 'redDot', 'value', 'playing', 'play', 'dragData', 'dragIcon'];
-const ACTIONS = ['click', 'doubleClick', 'hold', 'drag', 'swipe', 'pinch', 'wheel', 'hover', 'change', 'select', 'input', 'drop', 'done'];
+const ACTIONS = ['click', 'doubleClick', 'hold', 'drag', 'swipe', 'pinch', 'wheel', 'hover', 'change', 'select', 'input', 'focus', 'blur', 'drop', 'done'];
 const TRANSITION_WORDS = ['playing', 'play', 'done'];
 const LIST = ['items', 'item', 'key', 'selected'];
 const OTHER = ['view', 'lockWhilePending', 'visibleOn', 'placeholder', 'roll', 'tick'];

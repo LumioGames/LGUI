@@ -10,13 +10,13 @@ import * as fgui from '../vendor/fairygui.module.js';
 import {after, field} from './hook';
 
 const PATCH = 12;
-/** 伸多少：1 个设备像素，按元素自己的 CSS 像素算是 1 / (根节点缩放 × devicePixelRatio)。放在根元素的 CSS 变量里，
- * 缩放变了只改这一个值（setNineSliceOverlap），不用逐个重算。 */
-const OVERLAP = 'var(--lgui-nine-overlap, 1px)';
+/** 伸多少：1.5 个设备像素（按钮按下缩放到 0.8–0.95 时仍 ≥ 1.2 个设备像素），按元素自己的 CSS 像素算是
+ * 1.5 / (根节点缩放 × devicePixelRatio)。放在根元素的 CSS 变量里，缩放变了只改这一个值（setNineSliceOverlap），不用逐个重算。 */
+const OVERLAP = 'var(--lgui-nine-overlap, 1.5px)';
 
 /** 根节点缩放（或 devicePixelRatio）变了以后调用：deviceScale 是设计尺寸 1 像素对应几个设备像素。 */
 export function setNineSliceOverlap(deviceScale: number): void {
-  document.documentElement.style.setProperty('--lgui-nine-overlap', `${deviceScale > 0 ? 1 / deviceScale : 1}px`);
+  document.documentElement.style.setProperty('--lgui-nine-overlap', `${deviceScale > 0 ? 1.5 / deviceScale : 1.5}px`);
 }
 
 type Margin = {left: number; top: number; right: number; bottom: number};
@@ -53,22 +53,64 @@ async function analyze(src: string, grid: Margin): Promise<Plan> {
   } catch {
     alpha = null; // 跨域图片读不了像素：不伸，照旧用 border-image
   }
-  // 原图里 [x0, x1) × [y0, y1) 全部不透明吗
-  const opaque = (x0: number, x1: number, y0: number, y1: number): boolean => {
+  // 接缝条判定：
+  // - 透明度 ≥ 230（约 90%）视为不透明（AI 生成的面板/按钮主体常在 237–254，不要求死卡 255）；
+  // - 接缝两边都 ≤ 4（全透明）的像素行/列叠起来还是透明，跳过；
+  // - 紧贴原图外缘（y0=0 / y1=h 或 x0=0 / x1=w）的透明留白与最多 8 像素的抗锯齿/外阴影羽化跳过，避免圆角面板和 3-slice 胶囊钮因外缘抗锯齿退回 border-image；
+  // - 剩下的内部像素只要还有半透明（4 < alpha < 230，例如玻璃面板或半透底框）就不伸，避免叠出深线；且至少要有 1 行/列实体像素。
+  const OPAQUE_ALPHA = 230, TRANS_ALPHA = 4, EDGE_FEATHER = 8;
+  const opaque = (x0: number, x1: number, y0: number, y1: number, axis: 'x' | 'y'): boolean => {
     x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(w, x1); y1 = Math.min(h, y1);
     if (!alpha || x1 <= x0 || y1 <= y0) return false;
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (alpha[(y * w + x) * 4 + 3] !== 255) return false;
-    return true;
+    let s = axis === 'y' ? y0 : x0;
+    let e = axis === 'y' ? y1 : x1;
+    const limit = axis === 'y' ? h : w;
+    const maxFeather = Math.min(EDGE_FEATHER, Math.floor((e - s) / 4));
+    const slice = (i: number): [number, number] => {
+      let min = 255, max = 0;
+      if (axis === 'y') {
+        for (let x = x0; x < x1; x++) {
+          const a = alpha[(i * w + x) * 4 + 3];
+          if (a < min) min = a;
+          if (a > max) max = a;
+        }
+      } else {
+        for (let y = y0; y < y1; y++) {
+          const a = alpha[(y * w + i) * 4 + 3];
+          if (a < min) min = a;
+          if (a > max) max = a;
+        }
+      }
+      return [min, max];
+    };
+    if (s === 0) {
+      while (s < e && slice(s)[1] <= TRANS_ALPHA) s++;
+      let aa = 0;
+      while (s < e && aa < maxFeather && slice(s)[0] < OPAQUE_ALPHA) { s++; aa++; }
+    }
+    if (e === limit) {
+      while (e > s && slice(e - 1)[1] <= TRANS_ALPHA) e--;
+      let aa = 0;
+      while (e > s && aa < maxFeather && slice(e - 1)[0] < OPAQUE_ALPHA) { e--; aa++; }
+    }
+    let solid = 0;
+    for (let i = s; i < e; i++) {
+      const [min, max] = slice(i);
+      if (max <= TRANS_ALPHA) continue;
+      if (min < OPAQUE_ALPHA) return false;
+      solid++;
+    }
+    return solid > 0;
   };
   const L = grid.left, R = w - grid.right, T = grid.top, B = h - grid.bottom;
   // 下面那块的某一边伸到上面那块底下：看上面那块挨着接缝的 2 列（行）像素
   const none = {left: false, right: false, top: false, bottom: false};
   const grow: Record<string, Sides> = {
-    '11': {left: opaque(L - 2, L, T, B), right: opaque(R, R + 2, T, B), top: opaque(L, R, T - 2, T), bottom: opaque(L, R, B, B + 2)},
-    '10': {...none, left: opaque(L - 2, L, 0, T), right: opaque(R, R + 2, 0, T)},
-    '12': {...none, left: opaque(L - 2, L, B, h), right: opaque(R, R + 2, B, h)},
-    '01': {...none, top: opaque(0, L, T - 2, T), bottom: opaque(0, L, B, B + 2)},
-    '21': {...none, top: opaque(R, w, T - 2, T), bottom: opaque(R, w, B, B + 2)}
+    '11': {left: opaque(L - 2, L, T, B, 'y'), right: opaque(R, R + 2, T, B, 'y'), top: opaque(L, R, T - 2, T, 'x'), bottom: opaque(L, R, B, B + 2, 'x')},
+    '10': {...none, left: opaque(L - 2, L, 0, T, 'y'), right: opaque(R, R + 2, 0, T, 'y')},
+    '12': {...none, left: opaque(L - 2, L, B, h, 'y'), right: opaque(R, R + 2, B, h, 'y')},
+    '01': {...none, top: opaque(0, L, T - 2, T, 'x'), bottom: opaque(0, L, B, B + 2, 'x')},
+    '21': {...none, top: opaque(R, w, T - 2, T, 'x'), bottom: opaque(R, w, B, B + 2, 'x')}
   };
   const any = Object.values(grow).some(s => s.left || s.right || s.top || s.bottom);
   return any ? {width: w, height: h, grow} : 'border-image';
@@ -142,7 +184,13 @@ function classFor(image: NineImage, plan: Exclude<Plan, 'border-image'>): string
 function render(image: NineImage): void {
   if (!isNine(image)) { clear(image); return; }
   const plan = planOf(image);
-  if (!plan || plan === 'border-image') return;
+  if (!plan) return;
+  if (plan === 'border-image') {
+    // 此前在分析完成前 refresh 时取消了上游的 _timerID_1；回退 border-image 时必须重调 refresh 交还上游，否则一直空白（#8）。
+    clear(image);
+    image.refresh();
+    return;
+  }
   const cls = classFor(image, plan);
   const old = applied.get(image);
   if (old !== cls) {

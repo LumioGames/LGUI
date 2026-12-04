@@ -60,3 +60,38 @@ test('lgui verify：8 张图、快照里的方向对、按尺寸设了安全区�
   const bad = JSON.parse((await run(['verify', '--size', 'tv', '--json'], root)).stdout);
   assert.equal(bad.errors[0].code, 'LGUI-CLI-061');
 });
+
+test('#24：lgui verify --view 配合 --no-start 跳过 app.start() 干净打开样板页，默认仍跑 app.start()', async t => {
+  const browser = await launchBrowser();
+  if (!browser) { t.skip('未找到 Chrome 或 Edge'); return; }
+  await browser.close();
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'lgui-verify-nostart-'));
+  try {
+    await run(['init', 'game', '--code-only'], parent);
+    const root = path.join(parent, 'game');
+    fs.mkdirSync(path.join(root, 'src/modules/gallery'), {recursive: true});
+    fs.writeFileSync(path.join(root, 'src/modules/gallery/GalleryView.ts'), `import {View} from 'lgui';
+import type {MainViewUI} from 'lgui/ui';
+export class GalleryView extends View<MainViewUI> {
+  static component = 'Main/MainView';
+  static layer = 'popup' as const;
+  bind = {};
+}
+`);
+    // 默认 --view 仍跑 app.start()：page 层的 MainView 与 popup 层的 GalleryView 都在
+    const withStart = JSON.parse((await run(['verify', '--size', 'desktop', '--view', 'GalleryView', '--json'], root)).stdout);
+    assert.equal(withStart.ok, true, JSON.stringify(withStart.errors));
+    const snapWith = JSON.parse(fs.readFileSync(path.join(root, '.lgui/build/verify/desktop-landscape.json'), 'utf8'));
+    assert.deepEqual(snapWith.layers.page, ['MainView']);
+    assert.deepEqual(snapWith.layers.popup, ['GalleryView']);
+
+    // 加 --no-start：跳过 app.start()，不打开开场页 MainView，只干净打开 GalleryView
+    const noStart = JSON.parse((await run(['verify', '--size', 'desktop', '--view', 'GalleryView', '--no-start', '--json'], root)).stdout);
+    assert.equal(noStart.ok, true, JSON.stringify(noStart.errors));
+    const snapNo = JSON.parse(fs.readFileSync(path.join(root, '.lgui/build/verify/desktop-landscape.json'), 'utf8'));
+    assert.deepEqual(snapNo.layers.page, [], '跳过 app.start() 后不应打开开场页');
+    assert.deepEqual(snapNo.layers.popup, ['GalleryView']);
+  } finally {
+    fs.rmSync(parent, {recursive: true, force: true});
+  }
+});

@@ -17,7 +17,7 @@ const extra = `
     <image id="t1" name="coin" src="flag0001" xy="100,300" size="64,64" pivot="0.5,0.5"/>
     <image id="t3" name="cool" src="flag0001" xy="300,300" size="64,64" pivot="0.5,0.5" fillMethod="radial360" fillAmount="100"/>
     <text id="t4" name="price" xy="0,400" size="200,40" fontSize="20" color="#ffffff" autoSize="none" text="100"/>
-    <component id="t7" name="claim" src="pbtn0001" xy="600,600" size="160,56"/>
+    <component id="t7" name="claim" src="pbtn0001" xy="600,600" size="160,56" pivot="0.5,0.5"/>
     <loader id="t8" name="holder" xy="900,600" size="160,56" url="ui://bag00001pbtn0001"/>
     <image id="tb" name="geared" src="flag0001" xy="400,300" size="64,64" pivot="0.5,0.5"><gearSize controller="tabs" pages="0,1" values="64,64,1,1|80,80,1,1"/></image>`;
 const motion = `
@@ -71,8 +71,9 @@ class MainView extends View<any> { static component = 'Bag/BagPanel'; static lay
     press: () => { const n = native('claim'); return {scale: n.element.style.scale, x: n.x, scaleX: n.scaleX}; },
     loaded: () => { const n = native('holder').component; return n ? {scale: n.element.style.scale, scaleX: n.scaleX} : null; },
     center,
-    conflicts: () => [error(() => view.tween(c.child('geared'), {scale: 2}, {duration: 10})), error(() => view.tween(c.child('claim'), {scaleX: 2}, {duration: 10})),
+    conflicts: () => [error(() => view.tween(c.child('geared'), {scale: 2}, {duration: 10})),
       (c.transition('blink').play(), error(() => view.tween(c.child('coin'), {alpha: 1}, {duration: 10})))],
+    flipClaim: () => view.tween(c.child('claim'), {scaleX: 0.5}, {duration: 0}),
     ready: true
   });
 })().catch(e => { (window as any).failure = String(e); });`);
@@ -111,8 +112,19 @@ class MainView extends View<any> { static component = 'Bag/BagPanel'; static lay
       await page.mouse.up();
       assert.deepEqual(await page.evaluate(() => window.loaded()), {scale: '', scaleX: 1});
 
-      // 主人：gearSize、downEffect="scale"、正在放的动效
-      assert.deepEqual(await page.evaluate(() => window.conflicts()), ['LGUI-RT-282', 'LGUI-RT-282', 'LGUI-RT-282']);
+      // #19：downEffect="scale" 按钮补间 scaleX 与按下 CSS scale 叠加不冲突
+      await page.evaluate(() => window.flipClaim());
+      const p2 = await page.evaluate(() => window.center('claim'));
+      await page.mouse.move(p2.x, p2.y);
+      await page.mouse.down();
+      await page.waitForFunction(() => window.press().scale === '0.8', null, {timeout: 5000});
+      assert.deepEqual(await page.evaluate(() => window.press()), {scale: '0.8', x: 600, scaleX: 0.5});
+      await page.mouse.up();
+      await page.waitForFunction(() => window.press().scale === '', null, {timeout: 5000});
+      assert.deepEqual(await page.evaluate(() => window.press()), {scale: '', x: 600, scaleX: 0.5});
+
+      // 主人：gearSize、正在放的动效
+      assert.deepEqual(await page.evaluate(() => window.conflicts()), ['LGUI-RT-282', 'LGUI-RT-282']);
       assert.deepEqual(errors, []);
     } finally {
       await server.close();

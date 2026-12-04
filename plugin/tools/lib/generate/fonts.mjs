@@ -181,7 +181,7 @@ function shownTexts(child) {
 }
 
 /** 字集：字 → 第一次出现的位置（给缺字报错用）。required：字体名（null 表示默认字体）→ 这个字体必须有的字。 */
-export async function collectChars(root, project, model) {
+export async function collectChars(root, project, model, {excludePackages = []} = {}) {
   const all = new Map();
   const required = new Map();
   const add = (text, where, font) => {
@@ -212,9 +212,11 @@ export async function collectChars(root, project, model) {
     }
   }
   // i18n/：全部语言的全部文案（按数量分开写的每一种也算）。ui/ 文字的翻译（<包>/<组件>/<控件名>，带 @prompt、@item<j> 的也算）跟着那个控件的字体，其余要默认字体有。
+  const skipPrefixes = excludePackages.map(name => `${name}/`);
   for (const language of project.languages) {
     const table = readTable(root, language);
     for (const [key, value] of Object.entries(table)) {
+      if (skipPrefixes.some(p => key.startsWith(p))) continue;
       const font = keyFont.get(key.replace(/@(prompt|item\d+)$/, '')) ?? null;
       for (const text of typeof value === 'string' ? [value] : Object.values(value ?? {})) add(String(text), `i18n/${language}.json ${key}`, font);
     }
@@ -222,11 +224,43 @@ export async function collectChars(root, project, model) {
   // 框架自己显示的固定文字（format.compact 的单位等），按工程的语言。
   const {fixedText} = await import(pathToFileURL(path.join(frameworkDir, 'mvc', 'fixed-text.ts')).href);
   for (const language of project.languages) for (const [source, text] of fixedText(language)) add(text, `${source}（${language}）`, null);
+  // 工程配置 fontSources：额外扫描的配表 / 文本文件或目录（#23），纳入字集并按默认字体查缺字。
+  const SOURCE_EXT = /\.(json|txt|csv|tsv|md|xml|ya?ml)$/i;
+  const collectJsonStrings = (value, where) => {
+    if (typeof value === 'string') add(value, where, null);
+    else if (Array.isArray(value)) for (const item of value) collectJsonStrings(item, where);
+    else if (value && typeof value === 'object') for (const v of Object.values(value)) collectJsonStrings(v, where);
+  };
+  const scanSourceFile = file => {
+    const where = rel(root, file);
+    const content = fs.readFileSync(file, 'utf8');
+    if (file.toLowerCase().endsWith('.json')) {
+      try { collectJsonStrings(JSON.parse(content), where); return; } catch { /* 非 JSON 按纯文本扫 */ }
+    }
+    add(content, where, null);
+  };
+  const walkSource = dir => {
+    for (const entry of fs.readdirSync(dir, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkSource(full);
+      else if (entry.isFile() && SOURCE_EXT.test(entry.name)) scanSourceFile(full);
+    }
+  };
+  for (const source of project.fontSources ?? []) {
+    const full = path.resolve(root, source);
+    if (!fs.existsSync(full)) {
+      throw new LgCliError('LGUI-CLI-145', `工程配置 fontSources 里的路径 ${source} 不存在。`, {file: '.lgui/project.json', fix: '写成相对工程根目录存在的配表目录或文件路径（比如 "../Config"），或者删掉这一项。'});
+    }
+    const stat = fs.statSync(full);
+    if (stat.isDirectory()) walkSource(full);
+    else if (stat.isFile()) scanSourceFile(full);
+  }
   return {all, required};
 }
 
 /** 查项目字体：文件、defaultFont、缺字。返回 { fonts: [{ name, file, ext, bytes, unicodes }], chars }；有问题一次全部报出（LgCliErrors）。 */
-export async function checkFonts(root, project, model) {
+export async function checkFonts(root, project, model, options = {}) {
   const fonts = listFonts(root);
   const errors = [];
   const problem = defaultFontProblem(project, fonts.map(f => f.name));
@@ -235,7 +269,7 @@ export async function checkFonts(root, project, model) {
   for (const font of fonts) {
     try { loaded.push({...font, ...inspect(root, font)}); } catch (error) { errors.push(error); }
   }
-  const {all, required} = await collectChars(root, project, model);
+  const {all, required} = await collectChars(root, project, model, options);
   for (const [fontName, chars] of required) {
     const name = fontName ?? project.defaultFont;
     const font = loaded.find(f => f.name === name);
@@ -296,8 +330,8 @@ export async function subsetFont(bytes, codepoints) {
  * 生成项目字体的子集，写到 outDir/<名字>.woff2（format 'woff2'，网页）或 outDir/<名字>.ttf|.otf（format 'sfnt'，Unity）。
  * 没有项目字体时不建目录。返回字体名（按名字排好），生成的启动入口把它传给 backend.init 的 fonts。
  */
-export async function generateFonts(root, project, model, outDir, format) {
-  const {fonts, chars} = await checkFonts(root, project, model);
+export async function generateFonts(root, project, model, outDir, format, options = {}) {
+  const {fonts, chars} = await checkFonts(root, project, model, options);
   fs.rmSync(outDir, {recursive: true, force: true});
   if (!fonts.length) return [];
   fs.mkdirSync(outDir, {recursive: true});

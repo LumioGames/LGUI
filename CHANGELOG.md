@@ -2,6 +2,42 @@
 
 ## 未发布
 
+**headless 后端与测试（`lgui test`）**
+
+- headless 后端现支持执行 `ui/` 里控制器的 `change_page` 动作（含子组件目标、`~1`/`~2` 同步和防循环），并识别组件实例上的控制器初始页（`controller="face,4,size,2"`）和实例属性覆盖（`<property target="…" propertyId="…" value="…"/>`，含对应多语言键）。
+- headless 按钮有 `disabled` / `selectedDisabled` 页时，`enabled = false` 同步切到对应禁用页，与网页和 Unity 端一致。
+- 修好 `t.text()` 读按钮文字时不跟随绑定在 `title` 子控件上的文字（headless 与 `--browser` 同步生效）。
+- 修好 `t.look()` 返回实时 getter 导致存下来的快照随后续补间变化的问题：现在返回调用时刻的快照（headless 中受布局/齿轮管理的未知属性仍仅在被读取时抛 `LGUI-RT-260`）。
+- 修好 `lgui test --browser` 中 `t.advance(ms)` 每次多等两帧 `settle` 导致 `advance(16)` 耗时约 50 毫秒的问题；并在规范中明确 headless 模拟时钟与 `--browser` 墙上时间、`ui/` 动效在 headless 仅推进时间的边界。
+- 修好同一工程并发运行多次 `lgui test` / `--browser` 时互相清空 `.lgui/build/test` 导致崩溃的问题：每次运行在 `.lgui/build/test/` 下使用独立临时目录并在结束时清理，共用目录（`types/`、`headless/`、`deps.json`）改为临时文件原子替换写入。
+
+**编译器（OpenFairyGUI 读工程与出包）**
+
+- 修好 `<loader group="…"/>`（及 `loader3D`）编译丢失所属组、组显示齿轮藏不住装载器的问题（网页与 Unity 端同时生效）。
+- 修好组件实例未写 `<Button icon>` / `<Label icon>`（及 `selectedIcon`、`sound`、`page`）时编译器写入空串把按钮/标签默认图标清掉的问题：未写时保留组件默认图标，显式写 `icon=""` 才清空（网页与 Unity 端同时生效）。
+
+**网页后端（FairyGUI-dom 补丁）**
+
+- 改进补丁 12（九宫格 `nine-slice.ts`）：接缝透明度阈值放宽至 ≥ 230（覆盖 AI 生成的 237–254 主体），跳过接缝两边全透明像素及原图最外缘抗锯齿/外阴影羽化（支持圆角面板与 3-slice 胶囊钮），重叠宽度增至 1.5 设备像素以消除按压缩放（0.8–0.95）细缝；修好解码分析期间并发 `refresh` 的元素在回退 `border-image` 时未交还上游导致一直空白的时序问题。
+- 改进补丁 4 / 7（文字格式 `text-format.ts`）：补读 `strokeColor` 和 `shadowColor` 的透明度，不再丢失 `#AARRGGBB` 的 alpha 通道。
+- 改进补丁 14（`touchable-opaque.ts`）：`opaque = true` 父层恢复 `touchable = true` 时穿过 `opaque = false` 子组件继续向下刷新后代，修好弹窗被盖住再露出后内层按钮卡在 `pointer-events: none` 的问题，并同步禁用/恢复 `InputTextField` 的 `disabled`。
+- 新增补丁 15（`image-tint.ts`）：给 `Image.updateFilters` 的 SVG `<filter id="color">` 补上 `color-interpolation-filters="sRGB"`，修好图片着色按线性色彩空间相乘偏浅的问题。
+- 新增补丁 16（`blend-mode.ts`）：应用显示元素的混合模式（`screen`、`add` → `plus-lighter`、`multiply`）。
+- 新增补丁 17（`shape-ellipse.ts`）：椭圆图形改用 `border-radius: 50%`，修好拉大后变成方圆的问题。
+- 新增补丁 18（`flip-transform.ts`）：修好翻转图片把 `transformOrigin` 写成非法 `"%50 %50"` 且旋转方向反转的问题，原地翻转后再绕合法 `pivot` 旋转缩放。
+- 新增补丁 19（`input-prompt-color.ts`）：支持输入框 `prompt` 里的 UBB `[color=#…]` 提示字颜色（通过 `::placeholder` 渲染，与 Unity 端一致）。
+
+**MVC、绑定、命令行与配置**
+
+- 修好 `lockWhilePending: true` 的异步动作第一步同步关闭自己所在界面时，`applyEnabled()` 去锁已销毁按钮报 `TypeError` 的问题。
+- `downEffect="scale"` 按钮现允许与代码缩放补间（`this.tween` 的 `scale` / `scaleX` / `scaleY`）乘算叠加，不再报 `LGUI-RT-282`（网页、headless、Unity 三端一致）。
+- 红点绑定（`redDot`）：数量超过 99 自动显示 `99+`；`Common/RedDot` 组件包含可选的 `mode` 控制器（`dot` / `count` 页）时自动在纯圆点与数字角标外观间切换。
+- 输入框新增 `focus` / `blur` 绑定词（`UIInput.onFocus` / `onBlur`，网页、headless、Unity 三端一致，`lgui check` 词表同步支持）。
+- `.lgui/project.json` 新增 `devPackages`：指定只在开发时包含的界面包（如 `["Gallery"]`），`lgui build` 与 `lgui unity export` 自动剔除这些包的界面包、散图、manifest、依赖表、翻译与字体字集；正式包依赖开发包时报新错误码 `LGUI-UI-022`。
+- `.lgui/project.json` 新增 `fontSources`：指定字体子集额外扫描的配表/文本路径（如 `["../Config"]`），将其字符收进项目字体子集并纳入 `LGUI-CLI-141` 缺字检查；路径不存在时报新错误码 `LGUI-CLI-145`。
+- `lgui verify` 新增 `--no-start`：配合 `--view` 可跳过 `app.start()`，供组件样板页在不触发游戏开机流程或 3D 宿主报错的情况下干净截图。
+- 在 `view.ts` 注释、`mvc-spec.md`、`ui-spec.md`、`project-layout.md`、`error-codes.md` 中补清：`every` 每帧最多触发一次不补发（按时长累计用 `onUpdate(dt)` / `after`）、`LGUI-RT-081` 在 `void lgui.ui.open()` 时的处理、按钮 `disabled` 页免灰阶、`blend` 混合模式以及 `<Button icon>` 与 `gearIcon` 的顺序规则。
+
 ## 0.6.0（2026-11-19）
 
 **`lgui test --browser`**

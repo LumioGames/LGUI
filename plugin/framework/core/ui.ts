@@ -116,6 +116,10 @@ export interface UIInput extends UIText {
   promptText: string;
   /** 用户改了文字时调用，参数是新文字；输入法还在选字时不调用，选完调用一次。 */
   onChange(handler: (text: string) => void): Unsubscribe;
+  /** 获得焦点时调用。 */
+  onFocus(handler: () => void): Unsubscribe;
+  /** 失去焦点时调用。 */
+  onBlur(handler: () => void): Unsubscribe;
 }
 
 /** 按钮。 */

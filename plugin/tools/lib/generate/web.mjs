@@ -13,9 +13,13 @@ import {prepareAtlas, atlasError} from './atlas.mjs';
 // 一个声音在 ui/assets/ 里的文件。
 const soundFile = (assets, pkgName, sound) => path.join(assets, pkgName, sound.getPath().replace(/^\/+/, ''), sound.getFile());
 
-export async function generateWeb(fairyPath, out) {
+export async function generateWeb(fairyPath, out, {exclude = []} = {}) {
   const {core, functions} = openFairyGUI();
   const document = await readUiProject(fairyPath); // 登记了却不存在的声音文件，校验时就报 LGUI-CLI-020
+  if (exclude?.length) {
+    const drop = new Set(exclude);
+    for (const pkg of [...document.getRoot().listPackages()]) if (drop.has(pkg.getName())) pkg.dispose();
+  }
   document.getRoot().setProjectType(4); // Layabox
   const assets = path.join(path.dirname(fairyPath), 'assets');
   const soundsOf = pkg => pkg.listResources().filter(resource => resource instanceof core.SoundResource);

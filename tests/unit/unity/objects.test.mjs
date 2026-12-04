@@ -34,11 +34,12 @@ class Display {
 }
 class Obj {
   name = ''; visible = true; grayed = false; touchable = true; onStage = true; displayObject = new Display(this);
-  x = 0; y = 0; width = 10; height = 20; data = null; packageItem = null; parent = null;
+  x = 0; y = 0; width = 10; height = 20; scaleX = 1; scaleY = 1; data = null; packageItem = null; parent = null;
   onTouchBegin = new Listener(); onTouchMove = new Listener(); onTouchEnd = new Listener();
   onRollOver = new Listener(); onRollOut = new Listener();
   SetXY(x, y) { this.x = x; this.y = y; }
   SetSize(width, height) { this.width = width; this.height = height; }
+  SetScale(x, y) { this.scaleX = x; this.scaleY = y; }
   get enabled() { return !this.grayed && this.touchable; }
   set enabled(value) { this.grayed = !value; this.touchable = value; }
   Dispose() { this.disposed = true; }
@@ -56,7 +57,7 @@ class Component extends Obj {
   RemoveChild(child) { this.children.splice(this.children.indexOf(child), 1); return child; }
 }
 class Text extends Obj { text = ''; color = {r: 1, g: 1, b: 1, a: 1}; }
-class Input extends Text { promptText = ''; onChanged = new Listener(); }
+class Input extends Text { promptText = ''; onChanged = new Listener(); onFocusIn = new Listener(); onFocusOut = new Listener(); }
 class Button extends Component { title = ''; icon = ''; selected = false; mode = 0; sound = null; soundVolumeScale = 1; }
 class Label extends Component { title = null; icon = null; }
 class Slider extends Component { value = 0; min = 0; max = 100; onChanged = new Listener(); }
@@ -577,4 +578,28 @@ test('Unity 按钮音效：FairyGUI 原生没有 NAudioClip 时，按导出记�
   assert.equal(a.wrap(generic).sound, 'synth://click', '没写实例音效时用按钮组件自己的 synth://');
   fire.sound = {};
   assert.equal(a.wrap(fire).sound, 'ui://cmn00001click001', '原生 NAudioClip 存在时优先');
+});
+
+test('#19 & #20：Unity 按钮 pressScale 与补间 scaleX/scaleY 乘算叠加；Unity 输入框支持 onFocus / onBlur', async () => {
+  const a = await adapter(fgui, () => 0, (x, y) => ({x, y}));
+  const btnNative = Object.assign(new Button(), {name: 'cardBtn'});
+  const btn = a.wrap(btnNative);
+  btn.setProp('scaleX', 0.5);
+  btn.pressScale = 0.8;
+  assert.deepEqual([btnNative.scaleX, btnNative.scaleY, btn.getProp('scaleX'), btn.getProp('scaleY')], [0.4, 0.8, 0.5, 1]);
+  btn.setProp('scaleX', 1.2);
+  assert.ok(Math.abs(btnNative.scaleX - 0.96) < 1e-6 && Math.abs(btn.getProp('scaleX') - 1.2) < 1e-6);
+  btn.pressScale = 1;
+  assert.deepEqual([btnNative.scaleX, btnNative.scaleY, btn.getProp('scaleX')], [1.2, 1, 1.2]);
+
+  const inputNative = Object.assign(new Input(), {name: 'nick'});
+  const input = a.wrap(inputNative);
+  const events = [];
+  const offF = input.onFocus(() => events.push('focus'));
+  const offB = input.onBlur(() => events.push('blur'));
+  inputNative.onFocusIn.Call();
+  inputNative.onFocusOut.Call();
+  offF(); offB();
+  inputNative.onFocusIn.Call();
+  assert.deepEqual(events, ['focus', 'blur']);
 });
