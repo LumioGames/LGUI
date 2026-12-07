@@ -16,7 +16,8 @@
         "shortDescription": "Create UI in the browser, migrate to Unity",
         "developerName": "LumioGames",
         "category": "Developer Tools",
-        "capabilities": ["Read", "Write"]
+        "capabilities": ["Read", "Write"],
+        "composerIcon": "./assets/icon.svg"
       }
     }
   }
