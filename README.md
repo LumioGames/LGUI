@@ -237,7 +237,8 @@ LGUI 是 [Lumio Games（lumiogames.cn）](https://lumiogames.cn/) 面向高质�
 - **[Lumio Games 官网](https://lumiogames.cn/)** — 跨平台浏览器即点即玩的 AI Native 游戏平台（海外：[lumio.games](https://lumio.games/)）
 - **[创作中心（Studio）](https://lumiogames.cn/studio/)** — 免费免服务器游戏托管、版本发布、SDK 文档与作者 API 密钥
 - **[技术博客](https://blog.lumiogames.cn/)** — 游戏系统、AI 工作流与工程实践笔记（海外：[blog.lumio.games](https://blog.lumio.games/)）
-- **[开发者知识库（Wiki）](https://wiki.lumiogames.cn/)** — 《Vibe Games: All You Need》AI 游戏研发与全球 15 平台合规上架指南（海外 4 语：[wiki.lumio.games](https://wiki.lumio.games/)）
+- **[开发者知识库（Wiki）](https://wiki.lumiogames.cn/docs/index.html)** — 《Vibe Games: All You Need》AI 游戏研发与全球 20 平台合规上架指南（海外 4 语：[wiki.lumio.games](https://wiki.lumio.games/docs/index.html)）
+- **延伸指南与免费工具**：[PNG 透明通道与白边检查器](https://lumiogames.cn/tools/alpha-checker.html) · [LGUI 架构首发文](https://blog.lumiogames.cn/posts/lgui-launch.html) · [Nano Banana 3 游戏 UI 切图实测](https://blog.lumiogames.cn/posts/nano-banana-3.html) · [Lumio 工具链全景](https://wiki.lumiogames.cn/docs/lumio-toolchain-overview.html)
 - **[LumioTemplate](https://github.com/LumioGames/LumioTemplate)** — 面向 AI 编程的跨平台游戏开发脚手架（源码公开）
 - **[Bowerbird](https://github.com/LumioGames/Bowerbird)** — 本地文件夹即资产库、支持 3D 预览与 MCP 接口的游戏资产管理器（源码公开）
 - **[LumioSDK](https://github.com/LumioGames/LumioSDK)** — `@lumiogames/sdk`，提供登录、云存档、排行榜、成就与聊天能力（源码公开）
